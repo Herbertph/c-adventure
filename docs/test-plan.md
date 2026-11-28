@@ -1,8 +1,22 @@
 # C-Adventure — Full Test Cycle Plan
 
-Branch: `feature/full-test-cycle`
+Branch: `feature/full-test-cycle-2` (branched from `feature/full-test-cycle`, which carries the cycle-1 docs and the Playwright suite in `tests/e2e/`)
 Date: 2026-11-28
 Requested by: Herbert (product owner) — "Do a full test cycle"
+
+## 0. Cycle 2 addendum — full re-run on unchanged code (2026-11-28)
+
+Herbert requested a full test cycle. A complete cycle already ran today (cycle 1, `feature/full-test-cycle`, final verdict NO-GO: 67 executed — 47 passed / 17 failed / 3 blocked) against `main` at `54ec356`, which is still the current `main` tip: **no product code has changed**. Herbert's request is taken literally: the team re-runs the full matrix to produce a fresh, current-date report.
+
+Consequences for this cycle:
+
+- **Same scope, same cases.** The plan below and `docs/test-cases.md` are the baseline. No new areas: the diff between the cycle-1 base and `main` is empty.
+- **Expected outcome.** The cycle-1 failures are deterministic (regression suite ran twice with identical results). A re-run should reproduce them; any *different* result (a case that now fails differently, a new symptom, a known failure that disappears) is a finding and gets flagged to the QA Manager.
+- **Known-issue mapping.** Every case that failed in cycle 1 maps to an open GitHub issue (`docs/test-reports/full-test-cycle-2026-11-28.md`). Re-run cases reference those issues instead of filing duplicates; only *new* symptoms get new issues (see also the duplicate lesson from cycle 1: #42 vs #44).
+- **Environment.** Rebuilt from `docs/test-environment.md`: Postgres containers (auth-db :5434, lesson-db :15433, QA databases `auth_qa`/`lesson_qa` with seed lessons 1–3 preserved), backends on :8180/:8182, frontend QA instance on :5174 with the CORS/Node-22 QA workarounds. Known blockers unchanged: #40 (Piston whitelist → submit-success cases blocked), #39 (Node 22 crash → QA config workaround).
+- **Definition of done** is unchanged (section 6). The cycle-2 report slug is `full-test-cycle-2`.
+
+---
 
 ## 1. What is being tested
 

@@ -2,6 +2,21 @@
 
 Prepared by QA Manager on 2026-11-28. All values below are local test values, no real secrets.
 
+## Cycle 2 restart notes (2026-11-28, by QA Manager)
+
+The cycle-1 teardown removed the untracked local files. Before re-running, these were recreated (all local-only, listed in `.git/info/exclude`):
+
+- `.env` (repo root) — `AUTH_DB_PASSWORD=qa-auth-pass-2026`, `LESSON_DB_PASSWORD=qa-lesson-pass-2026` (passwords were reset in the existing volumes to these values on cycle 1; verified with `ALTER USER`).
+- `docker-compose.override.yml` — **required**, publishes the DB host ports used by the locally-run backends:
+  - `auth-db` → `5434:5432`, `lesson-db` → `15433:5432`. Without it the Spring apps fail with `Connection to 127.0.0.1:<port> refused` (the base `docker-compose.yml` publishes no DB ports).
+- `frontend/tailwind.qa.config.cjs` + `frontend/vite.config.qa.js` — see "Frontend crash workaround" and "Origin strip" below.
+- `frontend/node_modules` — reinstalled with `npm ci`.
+
+Verified after restart: `auth_qa` and `lesson_qa` still hold the seed lessons 1–3 (`Hello, C#`, `Simple Math`, `Text Output`); no re-seed needed.
+
+Start order used: Docker Desktop → `docker compose up -d auth-db lesson-db` → backends via the commands below → frontend QA instance.
+
+
 ## Layout (all local)
 
 | Component | Address | How it runs |
@@ -157,6 +172,17 @@ npx vite --config vite.config.qa.js --port 5174 --strictPort
 This keeps styling at full fidelity and fixes both the crash and the proxy targets. The QA instance is then at http://localhost:5174.
 
 ## Smoke test evidence (2026-11-28, all green)
+
+### Cycle 2 smoke (QA Manager, re-run, all green)
+
+- `GET /auth/health` :8180 → 200; `GET /health` (lesson) :8182 → 200
+- Frontend QA instance :5174 → 200; `/src/style.css` → 200 (Node-22 workaround works)
+- Proxy through :5174: `/auth/health` → 200; `/lessons` → 3 seeded lessons
+- `OPTIONS /auth/login` through :5174 with `Origin: http://localhost:5174` → 204 (Origin-strip workaround for #9 works)
+- `POST /auth/register` (5-field contract) → 200 "User registered successfully"
+- `docker-compose.override.yml` recreation was required this cycle: without published DB ports both backends crashed with `Connection refused` (see "Cycle 2 restart notes").
+
+### Cycle 1 smoke (original)
 
 - `GET /auth/health` → 200 "OK"; `GET /health` (lesson) → 200 "OK"
 - `POST /auth/register` with `{email, password, confirmPassword, firstName, lastName}` → 200 "User registered successfully"
