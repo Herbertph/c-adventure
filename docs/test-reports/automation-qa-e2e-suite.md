@@ -50,7 +50,7 @@ raw:   23 asserted passes, 4 expected failures (open issues), 0 flaky, 0 skipped
 
 ## Defects
 
-- **Filed:** [#42](https://github.com/Herbertph/c-adventure/issues/42) — the free lesson 1 and the lesson list are unreachable for anonymous visitors; the SPA redirects `#/lessons` and `#/lessons/1` to `#/login` although `GET /lessons/1` is public (R2.2, TC-F-08/09). Severity major.
+- **Filed:** [#42](https://github.com/Herbertph/c-adventure/issues/42) — the free lesson 1 and the lesson list are unreachable for anonymous visitors; the SPA redirects `#/lessons` and `#/lessons/1` to `#/login` although `GET /lessons/1` is public (R2.2, TC-F-08/09). Severity major. Functional QA filed the same defect 35 s later as [#44](https://github.com/Herbertph/c-adventure/issues/44); **#44 is the canonical issue** (defect label, fuller body) and #42 is kept only as the automation-evidence duplicate — the regression test now points at #44.
 - **Reproduced live and commented (previously code-inspection only):** [#1](https://github.com/Herbertph/c-adventure/issues/1) `/me` shows no progress, [#2](https://github.com/Herbertph/c-adventure/issues/2) hardcoded lesson list / wrong card titles, [#4](https://github.com/Herbertph/c-adventure/issues/4) lesson page stuck on "Carregando lição..." after a failed load.
 - These four issues are encoded in `tests/e2e/tests/known-issues.spec.js` with `test.fail()`, so the suite stays green while they are open and turns red when a fix lands (remove the marker with the fix).
 
@@ -58,7 +58,7 @@ raw:   23 asserted passes, 4 expected failures (open issues), 0 flaky, 0 skipped
 
 - `tests/e2e/tests/known-issues.spec.js` tests are *expected* failures, not passing checks. When an issue closes, delete its `test.fail()` line and the test becomes a normal regression check.
 - The suite needs the frontend on :5174. If it is down, `playwright.config.js` starts it with `vite.config.qa.js`; while I ran the suite another member edited that file, Vite restarted and dropped the port — restarting fixed it, so check :5174 before blaming a test.
-- The QA Manager's handoff asked for TC-F-01…TC-F-16 results in `docs/test-reports/raw/functional-qa.json`. That is Functional QA's file and ownership; I did not write it. My UI tests cover TC-F-01, 03, 05, 06, 07, 11, 14, 15, 16 behaviourally, TC-F-08/09 is blocked by #42, TC-F-10 by #40; TC-F-02, 04, 12, 13 still need a functional pass.
+- The QA Manager's handoff asked for TC-F-01…TC-F-16 results in `docs/test-reports/raw/functional-qa.json`; that work was owned and delivered by Functional QA (`docs/test-reports/functional-qa-tc-f.md`, 11 passed / 4 failed / 1 blocked), so I did not duplicate it. My UI tests independently exercise TC-F-01, 03, 05, 06, 07, 11, 14, 15, 16 and confirm the same defects (#44, #1, #40).
 - Nothing was changed in product code. `frontend/vite.config.qa.js` and `frontend/tailwind.qa.config.cjs` are local QA config (untracked by design).
 
 ## Re-run

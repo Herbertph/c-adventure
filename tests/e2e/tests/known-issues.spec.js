@@ -11,7 +11,7 @@ import { lessonCard, loginThroughUi, openLessons, storedToken } from '../support
  * `test.fail()` line when the referenced issue is closed.
  */
 
-test('free lesson 1 is reachable for anonymous visitors (#42)', async ({ page }) => {
+test('free lesson 1 is reachable for anonymous visitors (#44)', async ({ page }) => {
   test.fail()
   await page.goto('/#/lessons/1')
   await expect(page.getByRole('heading', { name: 'Hello, C#' })).toBeVisible()
