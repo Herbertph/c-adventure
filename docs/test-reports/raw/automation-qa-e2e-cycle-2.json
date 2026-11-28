@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "member": "automation-qa",
+  "cycle": 2,
+  "branch": "feature/full-test-cycle-2",
+  "date": "2026-11-28",
+  "suite": {
+    "path": "tests/e2e",
+    "framework": "Playwright 1.65.1",
+    "projects": ["ui", "api"],
+    "tests": 28,
+    "asserted_passes": 23,
+    "expected_failures": 5,
+    "failed": 0,
+    "flaky_final_runs": 0,
+    "skipped": 0,
+    "retries": 0,
+    "consecutive_clean_runs": 2,
+    "exit_code": 0,
+    "runs": [
+      {"run": 1, "tests": 27, "result": "expected pass, 1.6 min"},
+      {"run": 2, "tests": 27, "result": "expected pass, 1.4 min"},
+      {"run": 3, "tests": 28, "result": "expected pass, 1.4 min (after adding the #41 check)"},
+      {"run": 4, "tests": 28, "result": "1 unexpected failure (45 s timeout in the #1 known-issue test), 2.0 min"},
+      {"run": 5, "tests": 28, "result": "expected pass, 1.3 min, 0 flaky"},
+      {"run": 6, "tests": 28, "result": "expected pass, 1.4 min, 0 flaky"}
+    ]
+  },
+  "environment": {
+    "frontend": "http://localhost:5174 (vite.config.qa.js, instance held by another member)",
+    "auth": "http://localhost:8180",
+    "lesson": "http://localhost:8182",
+    "lesson_db_container": "lesson-db / lesson_qa",
+    "restarted_by_me": []
+  },
+  "summary": {
+    "planned": 10,
+    "done": 10,
+    "passed": 9,
+    "failed": 0,
+    "blocked": 1
+  },
+  "cases": [
+    {"id": "TC-E-01", "result": "blocked", "blocked_by": [40], "evidence": ["tests/e2e/tests/critical-path.spec.js::TC-E-01", "::TC-E-01b", "tests/e2e/tests/api-submit.spec.js"], "notes": "UI path passes with the submit response stubbed; live execution is externally blocked (#40) and asserted as the controlled success:false response (R2.8)."},
+    {"id": "TC-E-02", "result": "passed", "evidence": ["tests/e2e/tests/critical-path.spec.js::TC-E-02"]},
+    {"id": "TC-E-03", "result": "passed", "evidence": ["tests/e2e/tests/critical-path.spec.js::TC-E-03"]},
+    {"id": "TC-E-04", "result": "passed", "evidence": ["tests/e2e/tests/critical-path.spec.js::TC-E-04"]},
+    {"id": "TC-E-05", "result": "passed", "evidence": ["tests/e2e/tests/api-auth.spec.js::TC-E-05", "::TC-E-05b", "::TC-E-05c"]},
+    {"id": "TC-E-06", "result": "passed", "evidence": ["tests/e2e/tests/api-security.spec.js::TC-E-06", "::TC-E-06b", "::TC-E-06c", "::TC-E-06d"], "notes": "Missing-token responses are 403 on lesson-service (#16); the tests accept 401/403 and assert never 2xx."},
+    {"id": "TC-E-07", "result": "passed", "evidence": ["tests/e2e/tests/fixture-seed.spec.js", "tests/e2e/fixtures/seed-lessons.sql"]},
+    {"id": "TC-E-08", "result": "passed", "evidence": ["run 5: 28/28, 0 flaky", "run 6: 28/28, 0 flaky"], "notes": "One intermediate run timed out on the #1 known-issue test (shared machine); 6 re-runs of that test all passed, so it is recorded as an environmental flake, not a product defect."},
+    {"id": "TC-E-09", "result": "passed", "evidence": ["tests/e2e/tests/isolation.spec.js"]},
+    {"id": "TC-E-10", "result": "passed", "evidence": ["tests/e2e/tests/readme-commands.spec.js"], "notes": "docker compose config valid; the lowercase lesson-service/dockerfile still prevents docker compose build (#31, #7)."}
+  ],
+  "known_defect_checks": [
+    {"test": "free lesson 1 is reachable for anonymous visitors", "issue": 44, "state": "reproduces"},
+    {"test": "lesson list is data-driven: card title comes from GET /lessons", "issue": 2, "state": "reproduces"},
+    {"test": "profile page shows lesson progress", "issue": 1, "state": "reproduces"},
+    {"test": "lesson view shows an error state when the lesson cannot be loaded", "issue": 4, "state": "reproduces"},
+    {"test": "login failures answer 401 Unauthorized, not 400 Bad Request", "issue": 41, "state": "reproduces (added this cycle)"}
+  ],
+  "issues_filed": [],
+  "issues_verified_live": [44, 2, 1, 4, 41, 40],
+  "changes": ["tests/e2e/tests/known-issues.spec.js (added expected-failure check for #41)"],
+  "report": "docs/test-reports/automation-qa-e2e-cycle-2.md"
+}

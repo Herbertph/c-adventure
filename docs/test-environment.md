@@ -241,3 +241,11 @@ cd tests/e2e && npx playwright test        # ui + api projects, retries 0
 - Ran 2× consecutively: 27 tests, exit 0, 0 flaky (`docs/test-reports/automation-qa-e2e-suite.md`).
 - While the suite ran, `frontend/vite.config.qa.js` was edited by another member; Vite restarted and stopped listening on 5174, which made every UI test fail with a navigation timeout. Restarting the same command fixed it — check `curl -s -o /dev/null -w "%{http_code}" http://localhost:5174/` before investigating UI failures.
 - Seed check needs the `lesson-db` container (`docker exec lesson-db psql -U cadventure -d lesson_qa`); it applies the fixture inside a rolled-back transaction, so shared lesson/progress data is not modified.
+
+### Cycle 2 re-run (Automation QA, 2026-11-28)
+
+- The suite is now 28 tests (23 asserted passes + 5 expected failures for open issues, one of them the new #41 check).
+- Started nothing: `:8180` and `:8182` were already up and `:5174` was served by another member's Vite instance (a duplicate start exits with `EADDRINUSE`); no service was restarted or stopped.
+- `cd tests/e2e && npm ci && npx playwright test` → 28/28 expected, exit 0, ~1.4 min, twice consecutively; `--project=api` takes ~6 s.
+- One intermediate run timed out on the `profile page shows lesson progress (#1)` check while the machine was loaded (2.0 min run); 6 re-runs passed. Check `:5174` and other running suites before blaming a test.
+- Results: `docs/test-reports/automation-qa-e2e-cycle-2.md`.

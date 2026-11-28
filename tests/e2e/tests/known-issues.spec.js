@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { LESSON_URL, newUser, registerAndLogin } from '../support/api.js'
+import { AUTH_URL, LESSON_URL, newUser, register, registerAndLogin } from '../support/api.js'
 import { lessonCard, loginThroughUi, openLessons, storedToken } from '../support/ui.js'
 
 /**
@@ -55,6 +55,24 @@ test('profile page shows lesson progress (#1)', async ({ page, request }) => {
   await expect(profile).toContainText(/progress|complet/i)
   await expect(profile).toContainText(/Hello, C#|1 of 3|1\/3/)
   expect(await storedToken(page)).toBeTruthy()
+})
+
+test('login failures answer 401 Unauthorized, not 400 Bad Request (#41)', async ({ request }) => {
+  test.fail()
+  const user = newUser('qa.e2e.loginstatus')
+  const registered = await register(request, user)
+  expect(registered.status()).toBe(200)
+  await registered.text()
+
+  const wrongPassword = await request.post(`${AUTH_URL}/auth/login`, {
+    data: { email: user.email, password: 'Wrong!Passw0rd2026' },
+  })
+  expect(wrongPassword.status(), 'wrong password must be 401').toBe(401)
+
+  const unknownEmail = await request.post(`${AUTH_URL}/auth/login`, {
+    data: { email: `qa.e2e.unknown.${Date.now()}@test.local`, password: 'Qa!Passw0rd2026' },
+  })
+  expect(unknownEmail.status(), 'unknown email must be 401').toBe(401)
 })
 
 test('lesson view shows an error state when the lesson cannot be loaded (#4)', async ({ page, request }) => {
