@@ -72,7 +72,7 @@
       "id": "TC-M-08",
       "status": "passed",
       "requirement": "R5.3",
-      "actual": "375x667 UI register -> success message -> redirect to #/login -> login -> #/me, JWT (175 chars) stored, no console errors"
+      "actual": "375x667 UI register -> success message -> redirect to #/login -> login -> #/me, JWT (175 chars) stored, no console errors (with the QA proxy Origin workaround for #9)"
     },
     {
       "id": "TC-M-09",
@@ -113,10 +113,10 @@
   ],
   "defects": {
     "created": [43],
-    "commented": [25, 38, 37, 35, 36, 28, 24, 1, 14]
+    "commented": [25, 38, 37, 35, 36, 28, 24, 1, 14, 9]
   },
   "notes": [
-    "First browser pass returned 403 Invalid CORS request on login/register; not reproducible on the same server in three later passes, so not filed.",
+    "TC-M-08 and other API-dependent results were obtained with the QA vite.config.qa.js Origin/Referer-stripping workaround for product CORS defect #9; with the stock proxy register/login return 403 Invalid CORS request at 375x667.",
     "QA vite/tailwind config: tailwind.qa.config.cjs must inline the default sans stack instead of require('tailwindcss/defaultTheme') or Vite fails to load the config.",
     "No case blocked; Piston (#40) only prevents completed-lesson state checks."
   ]

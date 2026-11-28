@@ -21,9 +21,9 @@ Browser: Chromium 159 (Playwright, headless), touch enabled, DPR 2. Test account
 
 `frontend/tailwind.qa.config.cjs` and `frontend/vite.config.qa.js` exist as local, git-excluded test config (same recipe as `docs/test-environment.md`, "Frontend crash workaround"). The documented copy of `tailwind.config.js` does **not** work as-is: it contains `require('tailwindcss/defaultTheme')`, and Vite's config bundler rejects that as a dynamic require when loading `vite.config.qa.js` (`Error: Dynamic require of ".../tailwindcss/defaultTheme.js" is not supported`). The QA copy inlines the default sans stack instead; with that change the server starts and Tailwind styles render at full fidelity. Automation QA should keep this in mind for any test harness that loads the config.
 
-### Transient observation (not filed)
+### CORS defect #9 and the test-config workaround
 
-The very first browser pass returned `403 Invalid CORS request` for login and registration through the Vite proxy. Minutes later, on the same frontend, both calls returned the normal `400 Invalid credentials` / `200` and the flows passed; the condition did not reproduce in three further passes, and no product defect was concluded. Recorded here only as a note for Regression QA if it reappears (auth-service CORS allows only `https://c-adventure.vercel.app`, `CorsConfig.java`).
+The first mobile pass ran against the stock Vite proxy and got `403 Invalid CORS request` for login and registration (form shows the error, no token). That is product defect **#9** (both services allow only `https://c-adventure.vercel.app` as Origin). It was fixed for testing only by a QA test-config change: the shared `frontend/vite.config.qa.js` now removes `Origin`/`Referer` on `/auth`, `/lessons` and `/progress` (functional-qa's documented workaround). All API-dependent mobile results after the first pass — including TC-M-08 — were obtained with that workaround active. The defect itself is unchanged in the product and remains open as #9.
 
 ## Result summary
 
@@ -48,7 +48,7 @@ No case was blocked: the Piston outage (#40) prevents a *successful* submission,
 | TC-M-05 | LessonView at 375×667 | **Failed** | Layout stacks correctly and the textarea is editable, but it is 263×256 px with `font-size: 14px` and no label/`aria-label` → iOS Safari auto-zoom and unnamed field. Issue **#37** |
 | TC-M-06 | UserPage at 375×667 | **Failed** | `#/me` shows only Nome/Sobrenome/Email + two buttons; no progress section and no `/progress` request. Issue **#1** |
 | TC-M-07 | Mobile navigation menu | **Failed** | No hamburger/collapsible menu (`header button[aria-expanded]` null, one row at every width); account controls and theme toggle off-screen; logo wraps to two lines at 375 and 320. Issue **#25** |
-| TC-M-08 | Register → login on mobile viewport | **Passed** | At 375×667: registration → "Registration successful! Redirecting..." → `#/login` → login → `#/me`, JWT (175 chars) in `localStorage`, no console errors. Invalid short lastName correctly shows "lastName: Last name must have at least 3 letters" |
+| TC-M-08 | Register → login on mobile viewport | **Passed** | At 375×667 (with the #9 Origin workaround active in the QA proxy): registration → "Registration successful! Redirecting..." → `#/login` → login → `#/me`, JWT (175 chars) in `localStorage`, no console errors. Invalid short lastName correctly shows "lastName: Last name must have at least 3 letters" |
 | TC-M-09 | Touch target sizes | **Failed** | Nav 45×24 / 60×24 / 47×24, Register 62×24, Login 42×24, theme toggle 38×40, footer icons 20×20, form buttons 40 px high, inputs 42 px high. Issue **#38** |
 | TC-M-10 | Form field labels | **Failed** | Login/Register inputs: `labels.length 0`, no `id`/`name`/`aria-label`; clicking the "Email" label leaves focus on `BODY`. Issue **#24** |
 | TC-M-11 | Keyboard access to lesson cards | **Failed** | 12-step Tab run never reaches a card (logo → nav → user → Logout → toggle → widget → footer → body); cards `role=null`, `tabIndex=-1`; mouse/tap works. Issue **#35** |
@@ -70,6 +70,7 @@ No case was blocked: the Piston outage (#40) prevents a *successful* submission,
 | #1 | `/me` does not show progress | Re-tested, comment; still reproduces |
 | #14 | ReportBugWidget footer overlap / 320 px clipping | Re-tested, comment; still reproduces (panel x=−24 at 320; fits at 375) |
 | #40 | Piston code execution down | Affects only completed-state checks; no mobile case marked blocked |
+| #9 | CORS allow-list only accepts the production origin | Commented with the phone-viewport evidence (403 on register/login with the stock proxy; flow passes with the test-config workaround) |
 
 No new issue was filed for the missing mobile menu or header overflow: both are already covered by #25, which was re-verified rather than duplicated.
 
@@ -88,7 +89,7 @@ No new issue was filed for the missing mobile menu or header overflow: both are 
 
 ## Mobile-scope recommendation
 
-**NO-GO for mobile** as of this build: the global header makes every page 500–517 px wide at phone sizes, there is no mobile navigation, the code editor auto-zooms on iOS, and the profile page lacks the required progress section. Desktop-only use is largely functional; no mobile case was blocked by the environment.
+**NO-GO for mobile** as of this build: on the stock setup nothing that needs the API works in a browser (CORS #9), and additionally the global header makes every page 500–517 px wide at phone sizes, there is no mobile navigation, the code editor auto-zooms on iOS, and the profile page lacks the required progress section. Desktop-only use is largely functional once the origin allow-list is fixed; no mobile case was blocked by the environment.
 
 ## Artifacts
 
