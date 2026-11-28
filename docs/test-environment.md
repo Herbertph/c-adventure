@@ -1,0 +1,135 @@
+# C-Adventure — QA Test Environment
+
+Prepared by QA Manager on 2026-11-28. All values below are local test values, no real secrets.
+
+## Layout (all local)
+
+| Component | Address | How it runs |
+|---|---|---|
+| auth-db (Postgres 15) | 127.0.0.1:5434 | Docker Compose service `auth-db` (host port from `docker-compose.override.yml`) |
+| lesson-db (Postgres 15) | 127.0.0.1:15433 | Docker Compose service `lesson-db` (host port from `docker-compose.override.yml`) |
+| auth-service | http://localhost:8180 | `mvnw spring-boot:run` locally, dev profile + env overrides (see below) |
+| lesson-service | http://localhost:8182 | `mvnw spring-boot:run` locally, dev profile + env overrides (see below) |
+| frontend (QA instance) | http://localhost:5174 | `npm run dev` locally — **needs the QA vite config, see "Frontend proxy" below** |
+| External: Piston API | https://emkc.org/api/v2/piston/execute | **Whitelist-only since 2026-02-15 — returns 401. Code execution cannot succeed. See "Known blockers".** |
+
+## Why these ports
+
+- 8080 is occupied by a local Apache (`httpd.exe`, PID 5052) — do not stop it.
+- 5173 is occupied by a pre-existing Node dev server (PID 33892) serving this same app — do not stop it.
+- Windows reserves TCP ranges 17870–18469, 50000–50059 and others (`netsh interface ipv4 show excludedportrange protocol=tcp`); 5433 and 18080–18082 fall inside reservations and cannot be bound. That is why 5434/15433/8180/8182/5174 are used.
+
+## Databases
+
+The compose volumes existed from earlier runs with unknown passwords. Passwords were reset (not data deleted) and **separate clean QA databases were created**:
+
+- `auth_qa` on auth-db — user `auth_user` / password `qa-auth-pass-2026`
+- `lesson_qa` on lesson-db — user `cadventure` / password `qa-lesson-pass-2026`
+
+The compose-declared databases (`auth_db`, `cadventure_lessons`) were left untouched. Hibernate `ddl-auto=update` created the tables in the QA databases on first start.
+
+## Starting the backends (from the repo root, bash syntax)
+
+```bash
+# auth-service (port 8180)
+cd auth-service
+SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:5434/auth_qa" \
+SPRING_DATASOURCE_USERNAME=auth_user \
+SPRING_DATASOURCE_PASSWORD=qa-auth-pass-2026 \
+SPRING_DATASOURCE_DRIVERCLASSNAME=org.postgresql.Driver \
+JWT_SECRET=qa-jwt-secret-0123456789abcdef0123456789abcdef \
+PORT=8180 ./mvnw -q spring-boot:run -Dspring-boot.run.profiles=dev
+
+# lesson-service (port 8182)
+cd lesson-service
+SPRING_DATASOURCE_URL="jdbc:postgresql://127.0.0.1:15433/lesson_qa" \
+SPRING_DATASOURCE_USERNAME=cadventure \
+SPRING_DATASOURCE_PASSWORD=qa-lesson-pass-2026 \
+JWT_SECRET=qa-jwt-secret-0123456789abcdef0123456789abcdef \
+ADMIN_SECRET=qa-admin-secret \
+PORT=8182 ./mvnw -q spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+Startup takes ~60–90 s per service. JWT_SECRET must be **identical in both services** and ≥ 256 bits (jjwt rejects shorter keys).
+
+Notes:
+- The dev profile alone does NOT work for auth-service: H2 driver is `test`-scoped in `auth-service/pom.xml` → `Cannot load driver class: org.h2.Driver`. The env-var datasource overrides above mirror what `docker-compose.yml` does in practice.
+- `docker compose up` cannot build lesson-service: its image file is named `dockerfile` (lowercase) and does `COPY target/*.jar` of a jar that is never built. Do not rely on the full compose stack; the frontend container would also be built from the same broken assumptions. Databases-only compose usage (`auth-db`, `lesson-db`) is fine.
+
+## Lesson seed data
+
+lesson_qa is seeded with 3 lessons (id 1–3):
+
+1. "Hello, C#" — code prints `Hello, World!`
+2. "Simple Math" — code prints `5`
+3. "Text Output" — code prints `C-Adventure`
+
+Seed script content (run with `docker exec -i lesson-db psql -U cadventure -d lesson_qa < seed.sql`):
+
+```sql
+TRUNCATE lesson RESTART IDENTITY CASCADE;
+INSERT INTO lesson (id, title, description, initial_code, expected_output) VALUES
+(1, 'Hello, C#', 'Print the greeting exactly as shown.', 'Console.WriteLine("Hello, World!");', 'Hello, World!'),
+(2, 'Simple Math', 'Print the result of 2 + 3.', 'Console.WriteLine(2 + 3);', '5'),
+(3, 'Text Output', 'Print the platform name.', 'Console.WriteLine("C-Adventure");', 'C-Adventure');
+SELECT setval('lesson_id_seq', (SELECT MAX(id) FROM lesson));
+```
+
+## Frontend proxy — ACTION REQUIRED before UI testing
+
+`frontend/vite.config.js` hardcodes the dev proxy to `/auth → localhost:8080` (occupied by Apache) and `/lessons`, `/progress → localhost:8082` (empty). A QA config override must be created and used; the frontend must run on 5174 (5173 is taken). **The tester creates this file** (test config, not product code):
+
+Create `frontend/vite.config.qa.js`:
+
+```js
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import path from 'path'
+
+export default defineConfig({
+  plugins: [vue()],
+  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  server: {
+    port: 5174,
+    proxy: {
+      '/auth': { target: 'http://localhost:8180', changeOrigin: true },
+      '/lessons': { target: 'http://localhost:8182', changeOrigin: true },
+      '/progress': { target: 'http://localhost:8182', changeOrigin: true },
+    },
+  },
+})
+```
+
+Run from `frontend/`:
+
+```bash
+npm ci          # already installed by QA Manager
+npx vite --config vite.config.qa.js --port 5174 --strictPort
+```
+
+Then the app is at http://localhost:5174 with working auth + lesson proxying.
+
+## Known blockers
+
+1. **Code execution is down (external)**: the public Piston API is whitelist-only since 2026-02-15 and returns `401` with the message "Public Piston API is now whitelist only". The URL is hardcoded in `CodeExecutionService.java` with no config override, so `POST /lessons/submit` always answers `{"success": false, "actual": "Error when executing code: 401 ..."}`. Test cases that require successful code execution (TC-F-10, TC-E-01, parts of TC-A-17) run as **Blocked — external service**, with the failure-handling path still testable. Hosting our own Piston instance would not help without a product code change (hardcoded URL).
+2. Dockerized full stack is unbuildable (lesson-service image) — local run instructions above are the working path.
+
+## Smoke test evidence (2026-11-28, all green)
+
+- `GET /auth/health` → 200 "OK"; `GET /health` (lesson) → 200 "OK"
+- `POST /auth/register` with `{email, password, confirmPassword, firstName, lastName}` → 200 "User registered successfully"
+  - README documents only `{email, password, name}` — real contract requires all 5 fields (finding for API QA)
+- `POST /auth/login` → 200 JWT (HS256, subject = email)
+- `GET /auth/me` with token → 200 `{id, firstName, lastName, email}` (no password — good)
+- `GET /lessons` anonymous → 200 with 3 seeded lessons
+- `GET /lessons/1` anonymous → 200; `GET /lessons/2` anonymous → 403 (note: 403, not 401 as README implies)
+- `POST /progress` with token → 200; `GET /progress` with token → 200 `[1]`
+- `GET /lessons/2` after completing lesson 1 → 200 (sequential unlock works end-to-end)
+- `POST /lessons/submit` → 200 `{"success": false, "actual": "Error when executing code: 401 ...Piston..."}` (blocked externally, controlled failure response)
+
+## Stopping the environment (when the cycle ends)
+
+- Backends: stop the Java PIDs (auth PID 35212, lesson PID 10616 as of writing — re-check `netstat -ano | grep -E ":8180|:8182"`).
+- Frontend QA instance: stop the Vite PID on 5174.
+- Databases: `docker compose down` (keeps volumes). Do NOT use `-v` — pre-existing dev data lives in those volumes.
+- Never stop: Apache on 8080, the pre-existing Node server on 5173, or Unflaky itself (port 4646).
