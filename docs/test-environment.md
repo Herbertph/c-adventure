@@ -169,6 +169,30 @@ This keeps styling at full fidelity and fixes both the crash and the proxy targe
 - `GET /lessons/2` after completing lesson 1 → 200 (sequential unlock works end-to-end)
 - `POST /lessons/submit` → 200 `{"success": false, "actual": "Error when executing code: 401 ...Piston..."}` (blocked externally, controlled failure response)
 
+## QA frontend instance (updated by Functional QA, 2026-11-28)
+
+State: **running on http://localhost:5174** (Vite PID changes on restart — `netstat -ano | grep :5174`). Verified: `/` 200, `/src/style.css` 200, `/auth/health` 200, `/lessons` 200 through the proxy.
+
+Files (QA test config, local only — do not commit as product code, see `.git/info/exclude` notes below):
+- `frontend/tailwind.qa.config.cjs` — copy of `tailwind.config.js`. **The upstream `require('tailwindcss/defaultTheme')` had to be inlined as a static font list**: Vite bundles the `.cjs` into an ESM temp module and the dynamic `require` fails with `Dynamic require of ".../tailwindcss/defaultTheme.js" is not supported`. That was the second failure after the one described in #39.
+- `frontend/vite.config.qa.js` — the config from "Frontend crash workaround" **plus** an `Origin`/`Referer` strip in the dev proxy (see below).
+
+Restart:
+```bash
+cd frontend
+npx vite --config vite.config.qa.js --port 5174 --strictPort   # run in the background
+```
+
+### Origin strip — QA-only workaround for the CORS defect (#9)
+
+With the plain proxy the browser's `Origin: http://localhost:5174` is forwarded, and both services allow only `https://c-adventure.vercel.app`, so **every** auth/lesson/progress call from the UI returns `403 Invalid CORS request` (register and login are impossible). Verified: same `POST /auth/register` without an `Origin` header → 200.
+
+The QA config therefore removes `Origin` and `Referer` in the proxy (`proxy.on('proxyReq', ...)` for `/auth`, `/lessons`, `/progress`). This is a test-environment workaround, not a product fix: it lets the functional/UI cases run while #9 is open. The defect itself is recorded as failed case TC-F-02 in `docs/test-reports/functional-qa-tc-f.md`.
+
+### Test accounts created during the functional run
+
+Emails of the form `qa.user<timestamp>@test.local`, password `Passw0rd!2026`, first name `Quality`, last name `Tester`; registered against `auth_qa`. Progress rows exist for these emails in `lesson_qa` (lesson 1 completed for most of them).
+
 ## Stopping the environment (when the cycle ends)
 
 - Backends: stop the Java PIDs (auth PID 35212, lesson PID 10616 as of writing — re-check `netstat -ano | grep -E ":8180|:8182"`).
