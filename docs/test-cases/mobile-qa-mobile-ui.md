@@ -3,6 +3,8 @@
 Branch: `feature/full-test-cycle` · Date: 2026-11-28
 Scope: responsive layout, touch targets, keyboard access, labels and contrast on the pages listed in `docs/test-plan.md` (§4, TC-M-01…TC-M-08), plus supplementary UI/accessibility checks derived from the same requirements (R5, R4.7, R4.9). Test cases only — no product code is changed.
 
+> **Cycle 2 (2026-11-28, branch `feature/full-test-cycle-2`): unchanged case set re-executed as-is** on the same environment; results in `docs/test-reports/mobile-qa-mobile-ui-cycle-2.md`. Two execution notes were added: measure overflow with a fixed 375/320 layout viewport (`isMobile: false`), because Chromium's mobile emulation widens `window.innerWidth` to the overflowing content width; and load each route in a fresh page before measuring form fields, because hash-only navigation can be caught mid-transition.
+
 ## Preconditions
 
 - Frontend: `http://localhost:5174` served by `npx vite --config vite.config.qa.js --port 5174 --strictPort` (QA test config, see `docs/test-environment.md`; the Tailwind QA config needed one adjustment — recorded in the report).

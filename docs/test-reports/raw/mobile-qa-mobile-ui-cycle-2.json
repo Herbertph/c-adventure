@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "member": "mobile-qa",
+  "date": "2026-11-28",
+  "cycle": 2,
+  "branch": "feature/full-test-cycle-2",
+  "environment": {
+    "frontend": "http://localhost:5174 (QA Vite config, found down at start, came up on :5174 while starting; reused)",
+    "auth": "http://localhost:8180",
+    "lesson": "http://localhost:8182",
+    "health": { "auth": 200, "lesson": 200, "frontend": 200, "proxyLessons": 200 },
+    "lessonSeed": [1, 2, 3],
+    "browser": "Chromium 159 via Playwright (headless)",
+    "viewports": ["375x667", "320x568", "1280x800"],
+    "accounts": [
+      "mobile.c2.a.<epoch>@test.local (API, progress lesson 1 seeded)",
+      "mobile.c2.ui.<epoch>@test.local (registered through the UI at 375)",
+      "mobile.c2.flow.<epoch>@test.local (register -> login flow at 375)"
+    ],
+    "piston": "down (401), issue #40 - no case blocked"
+  },
+  "summary": { "planned": 13, "done": 13, "passed": 4, "failed": 9, "blocked": 0 },
+  "cases": [
+    {
+      "id": "TC-M-01",
+      "status": "failed",
+      "requirement": "R5.1",
+      "expected": "HomePage usable at 375x667 without horizontal scroll or clipped controls",
+      "actual": "scrollWidth 500 vs 375 (and 500 vs 320); header account block off-screen (Register x=320.6-382.5, Login 404.3-446.1, theme toggle 462.1-500); hero/sections/buttons fit",
+      "issue": 25,
+      "evidence": "widths: 375 -> scrollWidth 500, 320 -> scrollWidth 500; header height 88"
+    },
+    {
+      "id": "TC-M-02",
+      "status": "passed",
+      "requirement": "R5.1, R5.3",
+      "actual": "Login card spans 375 px; inputs 311x42 at x=32, font 16px; submit 311x40 fully visible (y=396-436 of 667); empty submit blocked by native validation ('Please fill out this field.'); Tab reaches fields (email is stop 8)",
+      "notes": ["labels not associated (#24, TC-M-10)", "submit height 40 < 44 (#38)", "first 7 tab stops are header controls, three off-screen (#25)"]
+    },
+    {
+      "id": "TC-M-03",
+      "status": "passed",
+      "requirement": "R5.1",
+      "actual": "5 fields 311x42 (y=252/338/424/510/596); submit 311x40 at y=654, ~30 px below the fold on a 990 px page (normal scroll); registration through the UI succeeded: 'Registration successful! Redirecting...'",
+      "notes": ["labels not associated (#24)", "submit below fold requires scroll at 375x667"]
+    },
+    {
+      "id": "TC-M-04",
+      "status": "passed",
+      "requirement": "R5.1",
+      "actual": "3 cards 311x106 at x=32, y=188/318/448; single column; no overlap; completed card 1 rendered (ring/border from seeded progress), locked card 3 at opacity 0.5",
+      "notes": ["only GET /progress is requested, never GET /lessons (#2)", "page width 520 because of the logged-in header (#25)", "card titles are the hardcoded array (Lesson 1: Hello World ...)"]
+    },
+    {
+      "id": "TC-M-05",
+      "status": "failed",
+      "requirement": "R5.4",
+      "expected": "code area readable and editable on a narrow viewport",
+      "actual": "textarea 263x256 at x=56, computed font-size 14px, labels 0, id/name/aria-label/placeholder all null; editable in Chromium but iOS auto-zoom applies and the field is unnamed",
+      "issue": 37
+    },
+    {
+      "id": "TC-M-06",
+      "status": "failed",
+      "requirement": "R5.1, R4.7",
+      "expected": "UserPage shows profile and progress",
+      "actual": "renders 'Seus dados', Nome/Sobrenome/Email, 'Acessar lições', 'Logout' only; 0 requests to /progress; no progress element",
+      "issue": 1
+    },
+    {
+      "id": "TC-M-07",
+      "status": "failed",
+      "requirement": "R5.2",
+      "expected": "navigation collapses into a working mobile menu",
+      "actual": "no menu control at 375 or 320 (header button[aria-expanded] count 0); header stays one row; Register/Login/theme toggle off-screen; logo wraps to two lines (96.7x56 with 28px line-height)",
+      "issue": 25
+    },
+    {
+      "id": "TC-M-08",
+      "status": "passed",
+      "requirement": "R5.3",
+      "actual": "375x667 UI: register -> 'Registration successful! Redirecting...' -> #/login -> login -> #/me, JWT 176 chars in localStorage, no unexpected console errors; short first name rejected with 'firstName: First name must have at least 3 letters'",
+      "notes": ["requires the QA proxy Origin workaround for #9; direct POST with Origin http://localhost:5174 to :8180 returns 403, without Origin 200"]
+    },
+    {
+      "id": "TC-M-09",
+      "status": "failed",
+      "requirement": "R5.1, WCAG 2.5.5",
+      "actual": "Home 44.8x24 / 59.8x24 / 47.2x24, Register 62x24, Login 41.8x24, theme toggle 38x40, footer icons 20x20; inputs 42 high, submit 40 high; 15 controls under 44x44",
+      "issue": 38
+    },
+    {
+      "id": "TC-M-10",
+      "status": "failed",
+      "requirement": "R5.1, WCAG 3.3.2",
+      "actual": "all 7 inputs on #/login (2) and #/register (5): labels.length 0, no id/name/aria-label/aria-labelledby/placeholder; clicking each of the 7 labels leaves focus on BODY",
+      "issue": 24
+    },
+    {
+      "id": "TC-M-11",
+      "status": "failed",
+      "requirement": "R5.1, WCAG 2.1.1",
+      "actual": "14-step Tab run on #/lessons at 1280x800 never focuses a card (logo, nav, user, Logout, toggle, bug, footer, BODY, wrap); cards role null, tabIndex -1; programmatic focus does not stick; no Enter/Space handler; pointer works",
+      "issue": 35
+    },
+    {
+      "id": "TC-M-12",
+      "status": "failed",
+      "requirement": "R5.1, WCAG 1.4.3",
+      "actual": "light: #6C63FF on white 4.32:1 (submit label 16px and link 14px fail AA), locked card title 2.88:1 (large text, needs 3:1), 'Locked' 2.18:1; dark: footer text 1.30:1 and footer icon links 1.44:1; other text passes",
+      "issue": 28,
+      "relatedIssues": [36]
+    },
+    {
+      "id": "TC-M-13",
+      "status": "failed",
+      "requirement": "R4.9, WCAG 4.1.2",
+      "actual": "theme toggle name is only the emoji, no aria-label/title/aria-pressed; ReportBug close button name is only '✕'; the floating 'Report a bug' trigger does have aria-label",
+      "issue": 43
+    }
+  ],
+  "otherObservations": {
+    "desktopBaseline": "1280x800: all 5 routes render without horizontal scroll or console errors (scrollWidth 1280)",
+    "bugPanel320": "ReportBug panel 320 px wide at 320 viewport -> x=-24 (#14); fits at 375 (x=31)",
+    "lessonsPageWidth375": "logged-in lessons page scrollWidth 520 at 375, all of it from the header account block (#25)"
+  },
+  "defects": { "created": [], "commented": [25, 38, 37, 35, 36, 28, 24, 1, 14, 43, 9] },
+  "notes": [
+    "Cycle-2 re-run on unchanged product code; every result matches cycle 1 (4 passed / 9 failed / 0 blocked).",
+    "No new issue filed: every symptom maps to an existing open issue, so the existing issues were commented with cycle-2 evidence.",
+    "API-dependent results (TC-M-03, TC-M-04, TC-M-05, TC-M-06, TC-M-08, TC-M-11) used the QA vite.config.qa.js Origin/Referer-stripping workaround for product CORS defect #9.",
+    "TC-M-01/07 numbers come from a fixed 375/320 layout viewport (isMobile off); with mobile emulation enabled Chromium expands the layout viewport to the 500-520 px content width, which hides the overflow from innerWidth-based checks.",
+    "Piston (#40) blocks nothing in this set; the completed-card state was observable through API-seeded progress."
+  ]
+}

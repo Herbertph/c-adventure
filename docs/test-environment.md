@@ -209,6 +209,8 @@ cd frontend
 npx vite --config vite.config.qa.js --port 5174 --strictPort   # run in the background
 ```
 
+**Cycle 2 state (Mobile & UI QA, 2026-11-28):** `:5174` was down at the start of the mobile run and came back up on its own while QA started it (listening PID 26612, log shows that instance was started elsewhere in the team). No restart was needed; check `curl -s -o /dev/null -w "%{http_code}" http://localhost:5174/` before investigating UI failures.
+
 ### Origin strip — QA-only workaround for the CORS defect (#9)
 
 With the plain proxy the browser's `Origin: http://localhost:5174` is forwarded, and both services allow only `https://c-adventure.vercel.app`, so **every** auth/lesson/progress call from the UI returns `403 Invalid CORS request` (register and login are impossible). Verified: same `POST /auth/register` without an `Origin` header → 200.
