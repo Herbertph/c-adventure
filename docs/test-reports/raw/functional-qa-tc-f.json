@@ -1,141 +1,239 @@
 {
   "version": 1,
   "member": "functional-qa",
-  "branch": "feature/full-test-cycle",
+  "branch": "feature/full-test-cycle-2",
   "date": "2026-11-28",
   "target": "http://localhost:5174",
-  "browser": "Chromium (Playwright 1.65.1, headless), viewport 1280x900",
-  "counts": { "planned": 16, "done": 16, "passed": 11, "failed": 4, "blocked": 1 },
-  "testAccount": "qa.user<timestamp>@test.local / Passw0rd!2026 (created by the cases)",
-  "condition": "All cases were executed against the QA frontend instance on :5174 whose dev proxy strips Origin/Referer; without that workaround every auth/lesson call is rejected with 403 Invalid CORS request (issue #9). TC-F-02 records the default-config behaviour explicitly.",
+  "browser": "Chromium (Playwright 1.65.1, headless), viewport 1280x900, fresh context per case",
+  "counts": {
+    "planned": 16,
+    "done": 16,
+    "passed": 11,
+    "failed": 4,
+    "blocked": 1
+  },
+  "testAccount": "qa.user1795867427635@test.local / Passw0rd!2026 (Quality Tester, created by TC-F-02)",
+  "condition": "Frontend QA instance :5174 was down at start and was restarted with 'npx vite --config vite.config.qa.js --port 5174 --strictPort' (PID 26612). That config strips Origin/Referer (QA-only workaround for #9). All cases except the stock-config part of TC-F-02 ran through it. #9 was re-confirmed separately at browser level.",
+  "corsRecheck": {
+    "options_register_origin_5174": 403,
+    "post_register_origin_5174": 403,
+    "post_register_no_origin": 200,
+    "browserFetchFromSpa": "TypeError: Failed to fetch (CORS policy, no Access-Control-Allow-Origin)"
+  },
+  "cycle1Comparison": "Handoff quotes cycle-1 as 12/3/1; cycle-1 detailed report and raw JSON say 11/4/1, and cycle 2 also measures 11/4/1. Single difference: TC-F-02 (strict reading vs. flow with workaround).",
   "cases": [
     {
       "id": "TC-F-01",
       "title": "Open HomePage",
       "requirements": ["R4.1"],
       "status": "passed",
-      "observed": "HTTP 200, header with Home/Content/Prices, hero + 'Talk to us' sections rendered, 0 console errors, 0 page errors.",
-      "issue": null
+      "evidence": {
+        "httpStatus": 200,
+        "h1": "Unlock your Inner Code!",
+        "talkToUsSection": true,
+        "consoleErrors": 0,
+        "pageErrors": 0
+      }
     },
     {
       "id": "TC-F-02",
       "title": "Register new user with valid data",
       "requirements": ["R4.2", "R1.1"],
       "status": "failed",
-      "observed": "With the stock Vite dev proxy the Register page shows 'Invalid CORS request' (403) and no account is created: auth-service rejects the browser Origin http://localhost:5174. With a QA-only proxy that strips Origin/Referer the same flow succeeds: 'Registration successful! Redirecting...' then /#/login. Defect is the CORS allow-list, not the form.",
-      "issue": 9
+      "issue": 9,
+      "evidence": {
+        "browserFetchToAuthService": "blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present",
+        "withQaOriginStrip": {
+          "postRegisterStatus": 200,
+          "successMessage": "Registration successful! Redirecting...",
+          "finalUrl": "http://localhost:5174/#/login"
+        }
+      },
+      "note": "Flow itself works when the QA-only Origin strip is applied; case fails in the product's documented configuration (#9)."
     },
     {
       "id": "TC-F-03",
       "title": "Register with already-used email",
       "requirements": ["R1.2"],
       "status": "passed",
-      "observed": "Re-registering the same email shows the readable message 'Email already in use' inside the form; no crash, no success message. (Requires the Origin workaround, see #9.)",
-      "issue": null
+      "evidence": {
+        "postRegisterStatus": 400,
+        "visibleError": "Email already in use",
+        "successMessageShown": false,
+        "pageErrors": 0
+      }
     },
     {
       "id": "TC-F-04",
       "title": "Register with invalid email / blank fields",
       "requirements": ["R1.3"],
       "status": "passed",
-      "observed": "Native HTML5 validation blocks the submit ('Please include an @ in the email address...'), 0 requests to /auth/register, no success message. The app renders no field-level text of its own, but the case accepts 'request not sent'.",
-      "issue": null
+      "evidence": {
+        "invalidEmailValidationMessage": "Please include an '@' in the email address. 'not-an-email' is missing an '@'.",
+        "registerRequestsAfterInvalidEmail": 0,
+        "blankEmailValidationMessage": "Please fill out this field.",
+        "registerRequestsAfterBlankEmail": 0,
+        "successMessageShown": false
+      }
     },
     {
       "id": "TC-F-05",
       "title": "Login with valid credentials",
       "requirements": ["R4.3", "R1.4"],
       "status": "passed",
-      "observed": "JWT stored in localStorage, landed on /#/me, header shows first name + Logout, page shows the account email. (Requires the Origin workaround; with the stock proxy login is 403, see #9.)",
-      "issue": null
+      "evidence": {
+        "postLoginStatus": 200,
+        "tokenStored": true,
+        "tokenIsJwt": true,
+        "url": "http://localhost:5174/#/me",
+        "headerFirstName": true,
+        "headerLogout": true,
+        "meShowsEmail": true
+      }
     },
     {
       "id": "TC-F-06",
       "title": "Login with wrong password",
       "requirements": ["R1.4"],
       "status": "passed",
-      "observed": "Message 'Invalid credentials' rendered in the form, localStorage.token stays null, route stays /#/login.",
-      "issue": null
+      "evidence": {
+        "visibleError": "Invalid credentials",
+        "tokenStored": false,
+        "url": "http://localhost:5174/#/login",
+        "postLoginStatus": 400,
+        "note": "400 instead of 401 is an API-level issue already tracked as #41"
+      }
     },
     {
       "id": "TC-F-07",
       "title": "Refresh page after login",
       "requirements": ["R4.4"],
       "status": "passed",
-      "observed": "After reload on /#/me the token is still stored and the profile renders from GET /auth/me; no redirect to login.",
-      "issue": null
+      "evidence": {
+        "tokenPresentAfterReload": true,
+        "getMeAfterReload": 200,
+        "emailStillRendered": true,
+        "url": "http://localhost:5174/#/me"
+      }
     },
     {
       "id": "TC-F-08",
       "title": "LessonCardsPage as anonymous",
       "requirements": ["R4.5", "R2.2"],
       "status": "failed",
-      "observed": "Anonymous /#/lessons is redirected to /#/login by the router guard (meta.requiresAuth). No lesson list, no available/locked distinction, so the public lesson 1 is invisible to visitors although GET /lessons and GET /lessons/1 answer 200 without a token.",
-      "issue": 44
+      "issue": 44,
+      "evidence": {
+        "requestedUrl": "http://localhost:5174/#/lessons",
+        "finalUrl": "http://localhost:5174/#/login",
+        "lessonCardsRendered": false,
+        "apiCalls": []
+      }
     },
     {
       "id": "TC-F-09",
       "title": "Open lesson 1 as anonymous",
       "requirements": ["R2.2"],
       "status": "failed",
-      "observed": "Anonymous /#/lessons/1 lands on /#/login with 0 textareas: content and editor are unreachable without an account, while the API serves lesson 1 publicly (200).",
-      "issue": 44
+      "issue": 44,
+      "evidence": {
+        "requestedUrl": "http://localhost:5174/#/lessons/1",
+        "finalUrl": "http://localhost:5174/#/login",
+        "lessonContentVisible": false,
+        "textareaCount": 0,
+        "runButtonCount": 0
+      }
     },
     {
       "id": "TC-F-10",
       "title": "Submit correct code for lesson 1",
       "requirements": ["R4.6", "R2.5"],
       "status": "blocked",
-      "observed": "RUN renders the failure state with 'Actual: Error when executing code: 401 Unauthorized on POST request for https://emkc.org/api/v2/piston/execute', so success can never be reached. External dependency, controlled failure response as expected by R2.8.",
-      "issue": 40
+      "issue": 40,
+      "evidence": {
+        "postSubmitStatus": 200,
+        "apiSuccess": false,
+        "uiSuccessMessage": false,
+        "uiFailureMessage": "❌ Código incorreto.",
+        "actual": "Error when executing code: 401 Unauthorized on POST request for \"https://emkc.org/api/v2/piston/execute\"",
+        "blocker": "external Piston API returns 401; URL hardcoded, no QA workaround possible"
+      }
     },
     {
       "id": "TC-F-11",
       "title": "Submit wrong code for lesson 1",
       "requirements": ["R4.6", "R2.6"],
       "status": "passed",
-      "observed": "'❌ Código incorreto.' with 'Expected: Hello, World!' and 'Actual: Error when executing code: 401 ...' — the failure state with expected vs actual is rendered (the actual value is an execution error because of #40, not an output mismatch).",
-      "issue": null
+      "evidence": {
+        "failureMessage": "❌ Código incorreto.",
+        "resultBlock": "Expected: Hello, World!\nActual: Error when executing code: 401 Unauthorized on POST request for \"https://emkc.org/api/v2/piston/execute\"",
+        "note": "Result block renders as specified; its Actual value is the infrastructure error from #40"
+      }
     },
     {
       "id": "TC-F-12",
       "title": "Open lesson 2 right after completing lesson 1",
       "requirements": ["R3.4"],
       "status": "passed",
-      "observed": "Before: lesson 1 Ready, lesson 2/3 Locked. POST /progress {lessonId:1} -> 200, GET /progress -> [1]. After reload: lesson 1 Completed, lesson 2 Ready, lesson 3 Locked; clicking lesson 2 opens /#/lessons/2 showing 'Simple Math'. A first automated attempt aborted on a runner bug, the case was retested and passed.",
-      "issue": null
+      "evidence": {
+        "cardsBefore": ["Lesson 1: Hello World - Ready", "Lesson 2: Number to String - Locked", "Lesson 3: Conditionals - Locked"],
+        "postProgressStatus": 200,
+        "getProgress": "[1]",
+        "cardsAfter": ["Lesson 1: Hello World - Completed", "Lesson 2: Number to String - Ready", "Lesson 3: Conditionals - Locked"],
+        "urlAfterClickLesson2": "http://localhost:5174/#/lessons/2",
+        "lesson2Content": "Simple Math",
+        "note": "Completion recorded with POST /progress {lessonId:1}, exactly what LessonView does after a successful submission (#40 blocks the real path). Card titles are hardcoded, tracked as #2."
+      }
     },
     {
       "id": "TC-F-13",
       "title": "UserPage shows progress after completing a lesson",
       "requirements": ["R4.7", "R3.2"],
       "status": "failed",
-      "observed": "UserPage renders only Nome/Sobrenome/Email plus the two buttons; there is no progress section at all. Backend GET /progress returns [1] for the same token, so the data exists and the page ignores it.",
-      "issue": 1
+      "issue": 1,
+      "evidence": {
+        "getProgress": { "status": 200, "body": "[1]" },
+        "mePageText": "Seus dados / Nome: Quality / Sobrenome: Tester / Email: <account> / Acessar lições / Logout",
+        "progressSectionPresent": false
+      }
     },
     {
       "id": "TC-F-14",
       "title": "Logout then open a protected page",
       "requirements": ["R4.8"],
       "status": "passed",
-      "observed": "Header Logout clears localStorage.token, returns to /#/, and /#/lessons then lands on /#/login.",
-      "issue": null
+      "evidence": {
+        "tokenAfterLogout": null,
+        "protectedUrl": "http://localhost:5174/#/lessons",
+        "finalUrl": "http://localhost:5174/#/login"
+      }
     },
     {
       "id": "TC-F-15",
       "title": "ReportBugWidget and ContactForm",
       "requirements": ["R4.9"],
       "status": "passed",
-      "observed": "ReportBugWidget: floating ! button opens the panel, Send reaches formspree.io (HTTP 200) and shows 'Thank you! Your report was sent.'. ContactForm: renders with name/email/message, but 'Send message' performs a native GET submit — the URL turns into '/?#/' and the page reloads with the message lost and no feedback (existing issue #27).",
-      "issue": null
+      "evidence": {
+        "widgetOpens": true,
+        "widgetTextareaVisible": true,
+        "widgetRequest": "POST https://formspree.io/f/xpqqzaja -> 200",
+        "widgetThankYou": true,
+        "contactFormUrlAfterSubmit": "http://localhost:5174/?#/",
+        "contactMessageStillOnPage": false,
+        "contactFeedback": "none",
+        "note": "Behaviour recorded; native GET submit is existing #27"
+      }
     },
     {
       "id": "TC-F-16",
       "title": "Deep-link to protected route while logged out",
       "requirements": ["R4.10"],
       "status": "passed",
-      "observed": "Deep link to /#/me lands on /#/login with no crash and no page error.",
-      "issue": null
+      "evidence": {
+        "requestedUrl": "http://localhost:5174/#/me",
+        "finalUrl": "http://localhost:5174/#/login",
+        "pageErrors": 0,
+        "consoleErrors": 0
+      }
     }
   ]
 }

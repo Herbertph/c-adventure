@@ -199,6 +199,8 @@ This keeps styling at full fidelity and fixes both the crash and the proxy targe
 
 State: **running on http://localhost:5174** (Vite PID changes on restart — `netstat -ano | grep :5174`). Verified: `/` 200, `/src/style.css` 200, `/auth/health` 200, `/lessons` 200 through the proxy.
 
+Cycle-2 re-run (Functional QA): the instance was found **down** (`:5174` not listening) while both backends were healthy; restarted with the command below, PID **26612**, and re-verified the four checks above. `#9` was also re-confirmed directly: `OPTIONS`/`POST /auth/register` with `Origin: http://localhost:5174` → 403, the same POST without `Origin` → 200. The Origin strip is still required.
+
 Files (QA test config, local only — do not commit as product code, see `.git/info/exclude` notes below):
 - `frontend/tailwind.qa.config.cjs` — copy of `tailwind.config.js`. **The upstream `require('tailwindcss/defaultTheme')` had to be inlined as a static font list**: Vite bundles the `.cjs` into an ESM temp module and the dynamic `require` fails with `Dynamic require of ".../tailwindcss/defaultTheme.js" is not supported`. That was the second failure after the one described in #39.
 - `frontend/vite.config.qa.js` — the config from "Frontend crash workaround" **plus** an `Origin`/`Referer` strip in the dev proxy (see below).
