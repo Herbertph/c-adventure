@@ -48,7 +48,7 @@
     {"id": "TC-E-05", "result": "passed", "evidence": ["tests/e2e/tests/api-auth.spec.js::TC-E-05", "::TC-E-05b", "::TC-E-05c"]},
     {"id": "TC-E-06", "result": "passed", "evidence": ["tests/e2e/tests/api-security.spec.js::TC-E-06", "::TC-E-06b", "::TC-E-06c", "::TC-E-06d"], "notes": "Missing-token responses are 403 on lesson-service (#16); the tests accept 401/403 and assert never 2xx."},
     {"id": "TC-E-07", "result": "passed", "evidence": ["tests/e2e/tests/fixture-seed.spec.js", "tests/e2e/fixtures/seed-lessons.sql"]},
-    {"id": "TC-E-08", "result": "passed", "evidence": ["run 5: 28/28, 0 flaky", "run 6: 28/28, 0 flaky"], "notes": "One intermediate run timed out on the #1 known-issue test (shared machine); 6 re-runs of that test all passed, so it is recorded as an environmental flake, not a product defect."},
+    {"id": "TC-E-08", "result": "passed", "evidence": ["run 5: 28/28, 0 flaky", "run 6: 28/28, 0 flaky"], "notes": "One intermediate run timed out on the #1 known-issue test (shared machine); the test behaved as expected in 5 of 6 full-suite attempts and in 3 isolated re-runs, so it is recorded as an environmental flake, not a product defect."},
     {"id": "TC-E-09", "result": "passed", "evidence": ["tests/e2e/tests/isolation.spec.js"]},
     {"id": "TC-E-10", "result": "passed", "evidence": ["tests/e2e/tests/readme-commands.spec.js"], "notes": "docker compose config valid; the lowercase lesson-service/dockerfile still prevents docker compose build (#31, #7)."}
   ],

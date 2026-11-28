@@ -65,8 +65,10 @@ One test timed out once, then passed on every re-run:
 - `known-issues.spec.js::profile page shows lesson progress (#1)` hit the 45 s test timeout in one
   intermediate full run (that run took 2.0 min instead of the usual 1.3–1.6 min, i.e. the shared machine was
   slower; another member's browser load and the shared Vite instance were active).
-- Re-runs: 3 isolated runs (14.4 s, 13.2 s, 13.0 s) plus 3 further full-suite runs — all as expected
-  failures with the correct reason (`Received string: "Seus dados…"`, i.e. no progress on the profile).
+- Re-runs: 3 isolated runs (14.4 s, 13.2 s, 13.0 s) plus the 2 final full-suite runs — all behaved as
+  expected, failing with the correct reason (`Received string: "Seus dados…"`, i.e. no progress on the
+  profile). The test also behaved as expected in full runs 1–3, so it produced the right result in 5 of 6
+  full-suite attempts.
 - Conclusion: **environmental flake, not a product bug and not a broken assertion.** Nothing was changed in
   that test. If it times out again, check that `http://localhost:5174/` still answers and that no other
   member's suite is running before investigating.
