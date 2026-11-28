@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "member": "regression-qa",
+  "cycle": 2,
+  "date": "2026-11-28",
+  "branch": "feature/full-test-cycle-2",
+  "commit": "5791fcd",
+  "environment": {
+    "frontend": "http://localhost:5174",
+    "auth": "http://localhost:8180",
+    "lesson": "http://localhost:8182",
+    "authDb": "127.0.0.1:5434",
+    "lessonDb": "127.0.0.1:15433",
+    "preflight": { "ui": 200, "authHealth": 200, "lessonHealth": 200 },
+    "action": "reused the running QA environment; nothing started, restarted or stopped by this member"
+  },
+  "summary": { "planned": 44, "done": 44, "passed": 34, "failed": 8, "blocked": 2 },
+  "suite": {
+    "command": "cd tests/e2e && npx playwright test",
+    "runs": [
+      { "run": 1, "tests": 28, "assertedPasses": 23, "expectedFailures": 5, "unexpected": 0, "flaky": 0, "skipped": 0, "exit": 0, "duration": "1.3 min" },
+      { "run": 2, "tests": 28, "assertedPasses": 23, "expectedFailures": 5, "unexpected": 0, "flaky": 0, "skipped": 0, "exit": 0, "duration": "1.3 min" }
+    ],
+    "expectedFailureIds": ["#44", "#2", "#1", "#41", "#4"]
+  },
+  "functional": [
+    { "id": "TC-F-01", "status": "passed", "actual": "Home renders; 0 console errors; 0 page errors" },
+    { "id": "TC-F-02", "status": "passed", "actual": "Register through the UI (QA proxy strips Origin) → redirected to #/login; success feedback asserted green in the suite's registerThroughUi" },
+    { "id": "TC-F-03", "status": "passed", "actual": "Duplicate email → 'Email already in use', stays on #/register" },
+    { "id": "TC-F-04", "status": "passed", "actual": "Invalid email blocked by native validation; 0 register requests" },
+    { "id": "TC-F-05", "status": "passed", "actual": "Login → #/me, 179-char JWT stored" },
+    { "id": "TC-F-06", "status": "passed", "actual": "'Invalid credentials', no token, stays on #/login" },
+    { "id": "TC-F-07", "status": "passed", "actual": "Token survives reload; email still rendered on #/me" },
+    { "id": "TC-F-08", "status": "failed", "actual": "Anonymous #/lessons → #/login, 0 cards, no 'Your Lessons'", "issue": 44 },
+    { "id": "TC-F-09", "status": "failed", "actual": "Anonymous #/lessons/1 → #/login, no title, 0 textareas", "issue": 44 },
+    { "id": "TC-F-10", "status": "blocked", "actual": "Live submit cannot succeed; Piston 401", "issue": 40, "blocker": "external Piston API" },
+    { "id": "TC-F-11", "status": "passed", "actual": "Wrong code → 'Código incorreto.' with Expected/Actual (suite ui-flows)" },
+    { "id": "TC-F-12", "status": "passed", "actual": "progress POST 200 → lesson 2 opens ('Simple Math'), textarea present" },
+    { "id": "TC-F-13", "status": "failed", "actual": "GET /progress [1] but #/me shows only Nome/Sobrenome/Email", "issue": 1 },
+    { "id": "TC-F-14", "status": "passed", "actual": "Logout clears token; protected route → #/login" },
+    { "id": "TC-F-15", "status": "passed", "actual": "Widget trigger present/opens (suite covers close + success path)" },
+    { "id": "TC-F-16", "status": "passed", "actual": "#/me logged out → #/login, 0 page errors" }
+  ],
+  "api": [
+    { "id": "TC-A-01", "status": "passed", "http": 200 },
+    { "id": "TC-A-02", "status": "passed", "http": 200 },
+    { "id": "TC-A-03", "status": "passed", "http": 200, "actual": "User registered successfully" },
+    { "id": "TC-A-04", "status": "passed", "http": 400, "actual": "Email already in use" },
+    { "id": "TC-A-05", "status": "passed", "http": 400, "actual": "lastName: Last name must have at least 3 letters (field validation)" },
+    { "id": "TC-A-06", "status": "passed", "http": 200, "actual": "3-segment JWT" },
+    { "id": "TC-A-07", "status": "failed", "http": 400, "expected": "401/403", "actual": "400 Invalid credentials", "issue": 41 },
+    { "id": "TC-A-08", "status": "failed", "http": 400, "expected": "401/403", "actual": "400 Invalid credentials", "issue": 41 },
+    { "id": "TC-A-09", "status": "passed", "http": 200, "actual": "{id,firstName,lastName,email}, no password" },
+    { "id": "TC-A-10", "status": "passed", "http": 401 },
+    { "id": "TC-A-11", "status": "passed", "http": 401, "actual": "tampered signature rejected" },
+    { "id": "TC-A-12", "status": "passed", "http": 200, "actual": "3 lessons, ids [1,2,3]; still exposes expectedOutput/initialCode (#15)" },
+    { "id": "TC-A-13", "status": "passed", "http": 200 },
+    { "id": "TC-A-14", "status": "failed", "http": 403, "expected": 401, "issue": 16 },
+    { "id": "TC-A-15", "status": "passed", "http": 403 },
+    { "id": "TC-A-16", "status": "failed", "http": 403, "expected": 404, "issue": 17 },
+    { "id": "TC-A-17", "status": "blocked", "http": 200, "actual": "success:false, Piston 401", "issue": 40 },
+    { "id": "TC-A-18", "status": "passed", "http": 200, "actual": "success:false, expected=\"Hello, World!\"" },
+    { "id": "TC-A-19", "status": "passed", "http": 400, "actual": "Lição não encontrada." },
+    { "id": "TC-A-20", "status": "passed", "http": 200, "actual": "write 200, read [1]" },
+    { "id": "TC-A-21", "status": "failed", "http": 403, "expected": "401/401", "actual": "get=403 post=403", "issue": 16 },
+    { "id": "TC-A-22", "status": "passed", "http": 403, "actual": "foreign-secret token rejected on /progress and /lessons/2" }
+  ],
+  "regression": [
+    { "id": "TC-R-01", "status": "passed", "actual": "12 passed / 3 failed / 1 blocked — identical to the cycle-1 baseline; no new failures" },
+    { "id": "TC-R-02", "status": "passed", "actual": "16 passed / 5 failed / 1 blocked — identical to the API QA cycle-2 baseline" },
+    { "id": "TC-R-03", "status": "passed", "actual": "5 live submit executions + 2 suite runs, all identical controlled failures; flakiness 0" },
+    { "id": "TC-R-04", "status": "passed", "actual": "Critical path and UI flows green in both full runs" },
+    { "id": "TC-R-05", "status": "passed", "actual": "Rechecked #40, #44, #2, #1, #41, #9: all still reproduce; comments added" },
+    { "id": "TC-R-06", "status": "passed", "actual": "Auth JWT accepted by lesson /progress (200); foreign-secret token 401 at auth and 403 at lesson; /lessons/1 public 200" }
+  ],
+  "issues": [
+    { "issue": 40, "state": "reproduces", "evidence": "5/5 submit → success:false, Piston 401" },
+    { "issue": 44, "state": "reproduces", "evidence": "anonymous #/lessons and #/lessons/1 → #/login" },
+    { "issue": 2, "state": "reproduces", "evidence": "0 GET /lessons calls; hardcoded card titles differ from API titles" },
+    { "issue": 1, "state": "reproduces", "evidence": "progress [1] on the API, no progress section on #/me" },
+    { "issue": 41, "state": "reproduces", "evidence": "wrong password and unknown email → 400" },
+    { "issue": 9, "state": "reproduces", "evidence": "Origin http://localhost:5174 → 403 on auth and lesson endpoints" },
+    { "issue": 16, "state": "reproduces", "evidence": "TC-A-14 and TC-A-21: 403 instead of 401" },
+    { "issue": 17, "state": "reproduces", "evidence": "TC-A-16: GET /lessons/999 → 403 instead of 404" },
+    { "issue": 4, "state": "reproduces", "evidence": "known-issue check still an expected failure in both runs" }
+  ],
+  "flaky": {
+    "count": 0,
+    "note": "Automation QA's single 45 s timeout on the #1 check was not reproduced in either run (both ~1.3 min, 0 retries)."
+  },
+  "newDefects": 0,
+  "newIssues": 0
+}
