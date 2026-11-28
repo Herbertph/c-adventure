@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "member": "api-qa",
+  "date": "2026-11-28",
+  "branch": "feature/full-test-cycle",
+  "environment": {
+    "auth": "http://localhost:8180",
+    "lesson": "http://localhost:8182",
+    "health": { "auth": "OK", "lesson": "OK" },
+    "lessonSeed": [1, 2, 3]
+  },
+  "summary": { "planned": 22, "done": 22, "passed": 16, "failed": 5, "blocked": 1 },
+  "cases": [
+    { "id": "TC-A-01", "status": "passed", "actual": "200 OK" },
+    { "id": "TC-A-02", "status": "passed", "actual": "200 OK" },
+    { "id": "TC-A-03", "status": "passed", "actual": "200 User registered successfully; no password in body", "notes": ["README contract drift #34"] },
+    { "id": "TC-A-04", "status": "passed", "actual": "400 Email already in use", "notes": ["case-variant duplicate accepted, see #22"] },
+    { "id": "TC-A-05", "status": "passed", "actual": "400 field validation messages" },
+    { "id": "TC-A-06", "status": "passed", "actual": "200 JWT 3 segments, sub = email" },
+    { "id": "TC-A-07", "status": "failed", "expected": "401/403", "actual": "400 Invalid credentials", "issue": 41 },
+    { "id": "TC-A-08", "status": "failed", "expected": "401/403", "actual": "400 Invalid credentials", "issue": 41 },
+    { "id": "TC-A-09", "status": "passed", "actual": "200 {id,firstName,lastName,email}, no password" },
+    { "id": "TC-A-10", "status": "passed", "actual": "401" },
+    { "id": "TC-A-11", "status": "passed", "actual": "401" },
+    { "id": "TC-A-12", "status": "passed", "actual": "200 3 lessons ascending", "notes": ["exposes expectedOutput #15", "issue #23 not reproduced"] },
+    { "id": "TC-A-13", "status": "passed", "actual": "200 lesson 1" },
+    { "id": "TC-A-14", "status": "failed", "expected": "401", "actual": "403", "issue": 16 },
+    { "id": "TC-A-15", "status": "passed", "actual": "403 prerequisite missing" },
+    { "id": "TC-A-16", "status": "failed", "expected": "404", "actual": "403", "issue": 17 },
+    { "id": "TC-A-17", "status": "blocked", "actual": "200 success:false Piston 401", "issue": 40 },
+    { "id": "TC-A-18", "status": "passed", "actual": "200 success:false with expected and actual" },
+    { "id": "TC-A-19", "status": "passed", "actual": "400 Lição não encontrada." },
+    { "id": "TC-A-20", "status": "passed", "actual": "POST 200, GET [1], idempotent" },
+    { "id": "TC-A-21", "status": "failed", "expected": "401", "actual": "403 both methods", "issue": 16 },
+    { "id": "TC-A-22", "status": "passed", "actual": "forged token rejected 403 on progress and gated lesson" }
+  ],
+  "integration": [
+    { "id": "R7.1", "status": "passed" },
+    { "id": "R7.2", "status": "passed" },
+    { "id": "R7.3", "status": "passed" },
+    { "id": "R2.8", "status": "passed" },
+    { "id": "R1.7", "status": "passed" },
+    { "id": "expired-token", "status": "passed", "actual": "401 auth, 403 lesson (rejected)" },
+    { "id": "alg-none-token", "status": "passed", "actual": "rejected on both services" }
+  ],
+  "issues": [41, 16, 17, 18, 19, 21, 22, 9, 40, 15, 34]
+}
