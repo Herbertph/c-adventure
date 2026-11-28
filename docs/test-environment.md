@@ -199,3 +199,15 @@ Emails of the form `qa.user<timestamp>@test.local`, password `Passw0rd!2026`, fi
 - Frontend QA instance: stop the Vite PID on 5174.
 - Databases: `docker compose down` (keeps volumes). Do NOT use `-v` — pre-existing dev data lives in those volumes.
 - Never stop: Apache on 8080, the pre-existing Node server on 5173, or Unflaky itself (port 4646).
+
+## Automated suite (added by Automation QA, 2026-11-28)
+
+Playwright suite in `tests/e2e/` (see `tests/e2e/README.md`). It reuses this environment and starts the SPA itself if :5174 is down:
+
+```bash
+cd tests/e2e && npx playwright test        # ui + api projects, retries 0
+```
+
+- Ran 2× consecutively: 27 tests, exit 0, 0 flaky (`docs/test-reports/automation-qa-e2e-suite.md`).
+- While the suite ran, `frontend/vite.config.qa.js` was edited by another member; Vite restarted and stopped listening on 5174, which made every UI test fail with a navigation timeout. Restarting the same command fixed it — check `curl -s -o /dev/null -w "%{http_code}" http://localhost:5174/` before investigating UI failures.
+- Seed check needs the `lesson-db` container (`docker exec lesson-db psql -U cadventure -d lesson_qa`); it applies the fixture inside a rolled-back transaction, so shared lesson/progress data is not modified.

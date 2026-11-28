@@ -1,0 +1,12 @@
+{
+  "name": "c-adventure-qa-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test --project=api"
+  },
+  "dependencies": {
+    "@playwright/test": "^1.65.1"
+  }
+}
