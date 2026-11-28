@@ -1,0 +1,347 @@
+{
+  "member": "regression-qa",
+  "branch": "feature/full-test-cycle",
+  "commit": "95ea27b",
+  "date": "2026-11-28",
+  "environment": {
+    "frontend": "http://localhost:5174 (QA vite.config.qa.js, reused, not restarted)",
+    "auth": "http://localhost:8180",
+    "lesson": "http://localhost:8182",
+    "databases": "docker lesson-db :15433, auth-db :5434 (left running)",
+    "node": "v22.12.0",
+    "playwright": "tests/e2e, chromium, workers=1, retries=0"
+  },
+  "full_suite_runs": [
+    {
+      "run": 1,
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "expected_failures_marked": 4,
+      "flaky": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration": "1.3m"
+    },
+    {
+      "run": 2,
+      "tests": 27,
+      "passed": 27,
+      "failed": 0,
+      "expected_failures_marked": 4,
+      "flaky": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration": "1.3m"
+    }
+  ],
+  "flake_analysis": {
+    "identical_runs": true,
+    "flaky_tests": [],
+    "retry_used": false,
+    "note": "Run 1 and run 2 produced the same 27 results (23 asserted passes + 4 expected failures for open issues #44, #2, #1, #4). With retries=0 nothing was masked by a retry. The suite did not need the frontend to be restarted; :5174 stayed up for the whole session."
+  },
+  "code_execution_repeat": {
+    "case": "TC-R-03",
+    "iterations": 5,
+    "tests_per_iteration": [
+      "api-submit.spec.js submit with correct code (#40)",
+      "ui-flows.spec.js wrong code shows the failure state"
+    ],
+    "results": [
+      "pass",
+      "pass",
+      "pass",
+      "pass",
+      "pass"
+    ],
+    "consistent": true,
+    "note": "The controlled failure (success:false, Piston 401 in \"actual\") was identical in all 10 test executions. No flakiness; the block is deterministic, not intermittent."
+  },
+  "tc_r_cases": [
+    {
+      "id": "TC-R-01",
+      "result": "Passed",
+      "evidence": "Full functional set TC-F-01…16 re-executed: 12 passed, 3 failed (#44 ×2, #1), 1 blocked (#40). Baseline was 11/4/1; the one difference is TC-F-02, which now passes through the documented QA proxy (#9 workaround) and still fails in the stock setup. No new failures."
+    },
+    {
+      "id": "TC-R-02",
+      "result": "Passed",
+      "evidence": "Full API set TC-A-01…22 re-executed: 16 passed, 5 failed (#41 ×2, #16 ×2, #17), 1 blocked (#40). Identical to the API QA baseline — no new failures."
+    },
+    {
+      "id": "TC-R-03",
+      "result": "Passed",
+      "evidence": "Code-execution cases run 5×: 10/10 test executions passed, identical controlled failure each time, 0 flaky."
+    },
+    {
+      "id": "TC-R-04",
+      "result": "Passed",
+      "evidence": "E2E critical path (TC-E-01, 01b, 02, 03, 04 + 11 UI/API specs) green in two consecutive full runs, exit 0."
+    },
+    {
+      "id": "TC-R-05",
+      "result": "Passed",
+      "evidence": "All nine rechecked issues still reproduce on 95ea27b: #39, #40, #41, #43, #44, #1, #9, #16, #17. Comments added to the five issues filed/owned by this cycle."
+    },
+    {
+      "id": "TC-R-06",
+      "result": "Passed",
+      "evidence": "Auth-service JWT accepted by lesson-service (GET /progress 200, GET /auth/me 200); foreign-secret token rejected (403) on both; public /lessons/1 still 200."
+    }
+  ],
+  "functional_rerun": [
+    {
+      "id": "TC-F-01",
+      "result": "Passed",
+      "evidence": "hero+Talk to us+How it works visible; consoleErrors=0; pageErrors=0; 5xx=0"
+    },
+    {
+      "id": "TC-F-02",
+      "result": "Passed",
+      "evidence": "success message shown, routed to #/login; pageErrors=0"
+    },
+    {
+      "id": "TC-F-03",
+      "result": "Passed",
+      "evidence": "error text=\"Email already in use\"; stayed on #/register=true; successShown=0"
+    },
+    {
+      "id": "TC-F-04",
+      "result": "Passed",
+      "evidence": "requests after invalid=0, after blank=0; validationMessage=\"Please include an '@' in the email address. 'not-an-email' is missing an '@'.\"/\"Please fill out this field.\"; successShown=0"
+    },
+    {
+      "id": "TC-F-05",
+      "result": "Passed",
+      "evidence": "token=present(168 chars); url=http://localhost:5174/#/me; headerName=1; logout=1; emailShown=1"
+    },
+    {
+      "id": "TC-F-06",
+      "result": "Passed",
+      "evidence": "error=\"Invalid credentials\"; token=null; url=http://localhost:5174/#/login"
+    },
+    {
+      "id": "TC-F-07",
+      "result": "Passed",
+      "evidence": "re-check: token survived reload, GET /auth/me 200, profile shows Nome/Sobrenome/Email (first probe raced the render; no defect)"
+    },
+    {
+      "id": "TC-F-08",
+      "result": "Failed",
+      "evidence": "url=http://localhost:5174/#/login; lesson-ish text nodes=0; unlocked markers=0; login page shown=true — issue #44"
+    },
+    {
+      "id": "TC-F-09",
+      "result": "Failed",
+      "evidence": "url=http://localhost:5174/#/login; heading=0; editor=0; RUN=0 — issue #44"
+    },
+    {
+      "id": "TC-F-10",
+      "result": "Blocked",
+      "evidence": "HTTP 200 body={\"success\":false,\"actual\":\"Error when executing code: 401 Unauthorized on POST request for \\\"https://emkc.org/api/v2/piston/execute\\\": [no body]\",\"exp; success state shown=false — external blocker #40"
+    },
+    {
+      "id": "TC-F-11",
+      "result": "Passed",
+      "evidence": "HTTP 200; failure text=1; Expected=1; Actual=1"
+    },
+    {
+      "id": "TC-F-12",
+      "result": "Passed",
+      "evidence": "register=200; lesson1 card=\"Lesson 1: Hello World Completed\"; lesson2 card=\"Lesson 2: Number to String Ready\"; lesson 2 opened \"Simple Math\""
+    },
+    {
+      "id": "TC-F-13",
+      "result": "Failed",
+      "evidence": "/#/me mentions progress=false; backend GET /progress returned [1] — issue #1"
+    },
+    {
+      "id": "TC-F-14",
+      "result": "Passed",
+      "evidence": "token after logout=null; protected /#/lessons → http://localhost:5174/#/login; login heading=1"
+    },
+    {
+      "id": "TC-F-15",
+      "result": "Passed",
+      "evidence": "widget opened=true and closed; contact form: url http://localhost:5174/#/ → http://localhost:5174/?#/, thank-you shown=false (native GET submit, issue #27)"
+    },
+    {
+      "id": "TC-F-16",
+      "result": "Passed",
+      "evidence": "url=http://localhost:5174/#/login; login heading=1; pageErrors=0"
+    }
+  ],
+  "api_rerun": [
+    {
+      "id": "TC-A-01",
+      "result": "Passed",
+      "evidence": "GET /auth/health → 200 OK"
+    },
+    {
+      "id": "TC-A-02",
+      "result": "Passed",
+      "evidence": "GET /health → 200 OK"
+    },
+    {
+      "id": "TC-A-03",
+      "result": "Passed",
+      "evidence": "register → 200 \"User registered successfully\" (no password echoed=true)"
+    },
+    {
+      "id": "TC-A-04",
+      "result": "Passed",
+      "evidence": "duplicate register → 400 \"Email already in use\""
+    },
+    {
+      "id": "TC-A-05",
+      "result": "Passed",
+      "evidence": "invalid email → 400 \"email: Invalid email format\"; blank fields → 400"
+    },
+    {
+      "id": "TC-A-06",
+      "result": "Passed",
+      "evidence": "login → 200, JWT segments=3, subject=qa.reg.api.1795841863425.a1@test.local"
+    },
+    {
+      "id": "TC-A-07",
+      "result": "Failed",
+      "evidence": "wrong password → 400 \"Invalid credentials\" (expected 401/403) — issue #41"
+    },
+    {
+      "id": "TC-A-08",
+      "result": "Failed",
+      "evidence": "unknown email → 400 \"Invalid credentials\" (expected 401/403) — issue #41"
+    },
+    {
+      "id": "TC-A-09",
+      "result": "Passed",
+      "evidence": "GET /auth/me → 200 {\"id\":203,\"firstName\":\"Regression\",\"lastName\":\"Tester\",\"email\":\"qa.reg.api.1795841863425.a1@test.local\"}; password field present=false"
+    },
+    {
+      "id": "TC-A-10",
+      "result": "Passed",
+      "evidence": "GET /auth/me without token → 401"
+    },
+    {
+      "id": "TC-A-11",
+      "result": "Passed",
+      "evidence": "GET /auth/me tampered token → 401"
+    },
+    {
+      "id": "TC-A-12",
+      "result": "Passed",
+      "evidence": "GET /lessons → 200, ids=1,2,3"
+    },
+    {
+      "id": "TC-A-13",
+      "result": "Passed",
+      "evidence": "GET /lessons/1 anonymous → 200 title=\"Hello, C#\""
+    },
+    {
+      "id": "TC-A-14",
+      "result": "Failed",
+      "evidence": "GET /lessons/2 anonymous → 403 (expected 401) — issue #16"
+    },
+    {
+      "id": "TC-A-15",
+      "result": "Passed",
+      "evidence": "GET /lessons/2 with fresh token → 403 (expected 403)"
+    },
+    {
+      "id": "TC-A-16",
+      "result": "Failed",
+      "evidence": "GET /lessons/999 → 403 (expected 404) — issue #17"
+    },
+    {
+      "id": "TC-A-17",
+      "result": "Blocked",
+      "evidence": "POST /lessons/submit correct → 200 success=false actual=\"Error when executing code: 401 Unauthorized on POST request for \"https://emkc.org/api/v2/p\" — external blocker #40"
+    },
+    {
+      "id": "TC-A-18",
+      "result": "Passed",
+      "evidence": "POST /lessons/submit wrong → 200 success=false expected=\"Hello, World!\" actual=\"Error when executing code: 401 Unauthorized on POST request for \"https\""
+    },
+    {
+      "id": "TC-A-19",
+      "result": "Passed",
+      "evidence": "POST /lessons/submit lesson 999 → 400 \"Lição não encontrada.\""
+    },
+    {
+      "id": "TC-A-20",
+      "result": "Passed",
+      "evidence": "POST /progress → 200; GET /progress → 200 [1]"
+    },
+    {
+      "id": "TC-A-21",
+      "result": "Failed",
+      "evidence": "GET /progress → 403; POST /progress → 403 (expected 401) — issue #16"
+    },
+    {
+      "id": "TC-A-22",
+      "result": "Passed",
+      "evidence": "forged-secret token: /progress → 403, /lessons/2 → 403; public /lessons/1 → 200"
+    },
+    {
+      "id": "TC-R-06",
+      "result": "Passed",
+      "evidence": "auth token on lesson /progress → 200; on auth /auth/me → 200; foreign-secret token → 403"
+    }
+  ],
+  "issue_recheck": [
+    {
+      "issue": 39,
+      "status": "still reproduces",
+      "evidence": "frontend/ on Node v22.12.0: `npx vite build` with the product config dies with \"ReferenceError: require is not defined at file:///.../frontend/tailwind.config.js:1\" (CJS config loaded as ESM). Dev-server path not re-executed: :5173 belongs to a pre-existing process and :5174 runs the QA config; same root cause."
+    },
+    {
+      "issue": 40,
+      "status": "still reproduces",
+      "evidence": "POST /lessons/submit → 200 {\"success\":false,\"actual\":\"Error when executing code: 401 Unauthorized ... emkc.org/api/v2/piston/execute ...\"}; identical in 5 consecutive iterations."
+    },
+    {
+      "issue": 41,
+      "status": "still reproduces",
+      "evidence": "Wrong password → 400 \"Invalid credentials\"; unknown email → 400. Expected 401/403."
+    },
+    {
+      "issue": 43,
+      "status": "still reproduces",
+      "evidence": "Header theme toggle: text \"🌙\", aria-label=null, title=null, aria-pressed=null. ReportBugWidget close button: text \"✕\", aria-label=null, title=null."
+    },
+    {
+      "issue": 44,
+      "status": "still reproduces",
+      "evidence": "Anonymous /#/lessons → /#/login; /#/lessons/1 → /#/login with no heading and no textarea. Backend GET /lessons and GET /lessons/1 still return 200."
+    },
+    {
+      "issue": 1,
+      "status": "still reproduces",
+      "evidence": "GET /progress returns [1] for the new account, but /#/me renders only Nome/Sobrenome/Email — no progress text."
+    },
+    {
+      "issue": 9,
+      "status": "still reproduces",
+      "evidence": "POST /auth/login with Origin: http://localhost:5174 → 403 (Invalid CORS request); same call without Origin → 200. The QA proxy still strips Origin/Referer."
+    },
+    {
+      "issue": 16,
+      "status": "still reproduces",
+      "evidence": "GET /progress without token → 403; POST /progress without token → 403; GET /lessons/2 without token → 403. Expected 401."
+    },
+    {
+      "issue": 17,
+      "status": "still reproduces",
+      "evidence": "GET /lessons/999 → 403 instead of 404."
+    },
+    {
+      "issue": 2,
+      "status": "still reproduces (observed, not re-filed)",
+      "evidence": "Lesson cards read \"Lesson 1: Hello World\" / \"Lesson 2: Number to String\" while the opened lessons are \"Hello, C#\" / \"Simple Math\"."
+    }
+  ],
+  "test_code_problems": [],
+  "new_defects": [],
+  "verdict": "No new product defects and no flaky tests. The suite and both re-runs are stable; every failure maps to an open, already-filed issue. Code-execution success cases remain Blocked by #40."
+}
