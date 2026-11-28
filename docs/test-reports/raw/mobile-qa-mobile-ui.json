@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "member": "mobile-qa",
+  "date": "2026-11-28",
+  "branch": "feature/full-test-cycle",
+  "environment": {
+    "frontend": "http://localhost:5174",
+    "auth": "http://localhost:8180",
+    "lesson": "http://localhost:8182",
+    "health": { "auth": "OK", "lesson": "OK" },
+    "lessonSeed": [1, 2, 3],
+    "browser": "Chromium 159 (Playwright, headless)",
+    "viewports": ["375x667", "320x568", "1280x800"],
+    "piston": "down (401), issue #40"
+  },
+  "summary": { "planned": 13, "done": 13, "passed": 4, "failed": 9, "blocked": 0 },
+  "cases": [
+    {
+      "id": "TC-M-01",
+      "status": "failed",
+      "requirement": "R5.1",
+      "expected": "HomePage usable at 375x667 without horizontal scroll or clipped controls",
+      "actual": "scrollWidth 500 at 375 (and at 320); header overflows; Register/Login/theme toggle off-screen (x=321/404/462)",
+      "issue": 25
+    },
+    {
+      "id": "TC-M-02",
+      "status": "passed",
+      "requirement": "R5.1, R5.3",
+      "actual": "login card 311px, inputs 311x42, submit 311x40 visible, inputs 16px font, native validation works",
+      "notes": ["labels not associated, see #24 / TC-M-10", "submit height 40 < 44, see #38"]
+    },
+    {
+      "id": "TC-M-03",
+      "status": "passed",
+      "requirement": "R5.1",
+      "actual": "5 fields 311x42 + submit visible; valid registration via UI succeeded with success message",
+      "notes": ["labels not associated, see #24"]
+    },
+    {
+      "id": "TC-M-04",
+      "status": "passed",
+      "requirement": "R5.1",
+      "actual": "cards stacked one column, 311x106 at y=188/318/448; no card overlap",
+      "notes": ["header overflow is global #25", "keyboard access #35 / TC-M-11"]
+    },
+    {
+      "id": "TC-M-05",
+      "status": "failed",
+      "requirement": "R5.4",
+      "expected": "code area readable/editable on narrow viewport",
+      "actual": "textarea 263x256, font-size 14px, no label/aria-label/id; editable in Chromium but iOS auto-zoom applies",
+      "issue": 37
+    },
+    {
+      "id": "TC-M-06",
+      "status": "failed",
+      "requirement": "R5.1, R4.7",
+      "expected": "UserPage shows profile and progress",
+      "actual": "/me renders name, surname, email and two buttons only; no progress section, no /progress request",
+      "issue": 1
+    },
+    {
+      "id": "TC-M-07",
+      "status": "failed",
+      "requirement": "R5.2",
+      "expected": "navigation collapses into a working mobile menu",
+      "actual": "no menu button (aria-expanded null); one row at all widths; account controls and theme toggle off-screen; logo wraps at 375 and 320",
+      "issue": 25
+    },
+    {
+      "id": "TC-M-08",
+      "status": "passed",
+      "requirement": "R5.3",
+      "actual": "375x667 UI register -> success message -> redirect to #/login -> login -> #/me, JWT (175 chars) stored, no console errors"
+    },
+    {
+      "id": "TC-M-09",
+      "status": "failed",
+      "requirement": "R5.1, WCAG 2.5.5",
+      "actual": "nav 45x24/60x24/47x24, Register 62x24, Login 42x24, theme 38x40, footer icons 20x20, buttons 40 high, inputs 42 high",
+      "issue": 38
+    },
+    {
+      "id": "TC-M-10",
+      "status": "failed",
+      "requirement": "R5.1, WCAG 3.3.2",
+      "actual": "login/register inputs labels.length 0, no id/name/aria-label; clicking Email label leaves focus on BODY",
+      "issue": 24
+    },
+    {
+      "id": "TC-M-11",
+      "status": "failed",
+      "requirement": "R5.1, WCAG 2.1.1",
+      "actual": "12-step Tab run never focuses a lesson card; role null, tabIndex -1; mouse/tap navigation works",
+      "issue": 35
+    },
+    {
+      "id": "TC-M-12",
+      "status": "failed",
+      "requirement": "R5.1, WCAG 1.4.3",
+      "actual": "light: #6C63FF on white 4.32:1, locked cards 2.18-2.88:1; dark footer 1.44:1",
+      "issue": 28,
+      "relatedIssues": [36]
+    },
+    {
+      "id": "TC-M-13",
+      "status": "failed",
+      "requirement": "R4.9, WCAG 4.1.2",
+      "actual": "theme toggle name is only the emoji, no aria-label/title/aria-pressed; ReportBug close button name is only the glyph",
+      "issue": 43
+    }
+  ],
+  "defects": {
+    "created": [43],
+    "commented": [25, 38, 37, 35, 36, 28, 24, 1, 14]
+  },
+  "notes": [
+    "First browser pass returned 403 Invalid CORS request on login/register; not reproducible on the same server in three later passes, so not filed.",
+    "QA vite/tailwind config: tailwind.qa.config.cjs must inline the default sans stack instead of require('tailwindcss/defaultTheme') or Vite fails to load the config.",
+    "No case blocked; Piston (#40) only prevents completed-lesson state checks."
+  ]
+}
