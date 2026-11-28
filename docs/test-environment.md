@@ -16,6 +16,8 @@ Verified after restart: `auth_qa` and `lesson_qa` still hold the seed lessons 1�
 
 Start order used: Docker Desktop → `docker compose up -d auth-db lesson-db` → backends via the commands below → frontend QA instance.
 
+**Stopped after cycle-2 delivery (2026-11-28):** Vite (:5174) and both Java backends (:8180, :8182) killed by PID; `docker compose down` (volumes kept).
+
 
 ## Layout (all local)
 
