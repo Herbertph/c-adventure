@@ -111,8 +111,50 @@ Then the app is at http://localhost:5174 with working auth + lesson proxying.
 
 ## Known blockers
 
-1. **Code execution is down (external)**: the public Piston API is whitelist-only since 2026-02-15 and returns `401` with the message "Public Piston API is now whitelist only". The URL is hardcoded in `CodeExecutionService.java` with no config override, so `POST /lessons/submit` always answers `{"success": false, "actual": "Error when executing code: 401 ..."}`. Test cases that require successful code execution (TC-F-10, TC-E-01, parts of TC-A-17) run as **Blocked — external service**, with the failure-handling path still testable. Hosting our own Piston instance would not help without a product code change (hardcoded URL).
-2. Dockerized full stack is unbuildable (lesson-service image) — local run instructions above are the working path.
+1. **Code execution is down (external)** — issue [#40](https://github.com/Herbertph/c-adventure/issues/40): the public Piston API is whitelist-only since 2026-02-15 and returns `401`. The URL is hardcoded in `CodeExecutionService.java` with no config override, so `POST /lessons/submit` always answers `{"success": false, "actual": "Error when executing code: 401 ..."}`. Test cases that require successful code execution (TC-F-10, TC-E-01, TC-A-17) run as **Blocked — external service**, with the failure-handling path still testable. Hosting our own Piston instance would not help without a product code change (hardcoded URL).
+2. **Frontend crashes on Node 22** — issue [#39](https://github.com/Herbertph/c-adventure/issues/39): `tailwind.config.js` uses CommonJS while the package is `"type": "module"`; the dev server dies on the first page request and `npm run build` fails. Workaround below.
+3. Dockerized full stack is unbuildable (lesson-service image) — local run instructions above are the working path.
+
+## Frontend crash workaround (test config — created by the tester, not committed as product change)
+
+Copy the Tailwind config to a CommonJS file and inline the PostCSS plugins in the QA vite config:
+
+Create `frontend/tailwind.qa.config.cjs` — same content as `frontend/tailwind.config.js` (it is valid CommonJS; the `.cjs` extension makes Node load it correctly).
+
+Create `frontend/vite.config.qa.js`:
+
+```js
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import path from 'path'
+import tailwindcss from 'tailwindcss'
+import autoprefixer from 'autoprefixer'
+import qaTailwind from './tailwind.qa.config.cjs'
+
+export default defineConfig({
+  plugins: [vue()],
+  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  css: {
+    postcss: { plugins: [tailwindcss(qaTailwind), autoprefixer] },
+  },
+  server: {
+    port: 5174,
+    proxy: {
+      '/auth': { target: 'http://localhost:8180', changeOrigin: true },
+      '/lessons': { target: 'http://localhost:8182', changeOrigin: true },
+      '/progress': { target: 'http://localhost:8182', changeOrigin: true },
+    },
+  },
+})
+```
+
+Run from `frontend/`:
+
+```bash
+npx vite --config vite.config.qa.js --port 5174 --strictPort
+```
+
+This keeps styling at full fidelity and fixes both the crash and the proxy targets. The QA instance is then at http://localhost:5174.
 
 ## Smoke test evidence (2026-11-28, all green)
 
