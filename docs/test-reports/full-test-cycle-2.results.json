@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "environment": "local-qa",
+  "recommendation": "NO-GO",
+  "totals": { "total": 67, "passed": 46, "failed": 18, "blocked": 3 },
+  "coveragePercent": 72,
+  "severity": { "critical": 1, "major": 5, "minor": 5 }
+}
