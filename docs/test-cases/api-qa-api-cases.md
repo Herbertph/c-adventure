@@ -7,6 +7,9 @@ Precondition: both services healthy, lesson seed data present (lessons 1–3), `
 Execution note: each case below was executed with `curl` against the running services; the request and observed
 response are recorded per case. Test accounts use `qa.api.*+<epoch>@test.local`.
 
+Cycle 2 re-run (2026-11-28, branch `feature/full-test-cycle-2`): all cases executed unchanged against the same
+environment; results in `docs/test-reports/api-qa-api-cycle-2.md`. No case text was changed.
+
 ## Test data
 
 | Name | Value |

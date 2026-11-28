@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "member": "api-qa",
+  "cycle": 2,
+  "date": "2026-11-28",
+  "branch": "feature/full-test-cycle-2",
+  "environment": {
+    "auth": "http://localhost:8180",
+    "lesson": "http://localhost:8182",
+    "health": { "auth": "OK", "lesson": "OK" },
+    "lessonSeed": [1, 2, 3],
+    "testAccounts": ["qa.api.1795867075@test.local", "qa.api.b.1795867075@test.local"],
+    "status": "reused from docs/test-environment.md, not restarted"
+  },
+  "summary": { "planned": 22, "done": 22, "passed": 16, "failed": 5, "blocked": 1 },
+  "cases": [
+    { "id": "TC-A-01", "status": "passed", "http": 200, "actual": "OK" },
+    { "id": "TC-A-02", "status": "passed", "http": 200, "actual": "OK" },
+    { "id": "TC-A-03", "status": "passed", "http": 200, "actual": "User registered successfully; no password in body", "notes": ["README contract drift #34"] },
+    { "id": "TC-A-04", "status": "passed", "http": 400, "actual": "Email already in use", "notes": ["case-variant duplicate accepted #22"] },
+    { "id": "TC-A-05", "status": "passed", "http": 400, "actual": "email: Invalid email format; blank names -> firstName/lastName messages; password: Password must be at least 10 characters, include a letter, a number and a special character" },
+    { "id": "TC-A-06", "status": "passed", "http": 200, "actual": "JWT 3 segments, sub = email" },
+    { "id": "TC-A-07", "status": "failed", "http": 400, "expected": "401/403, no token", "actual": "400 Invalid credentials", "issue": 41 },
+    { "id": "TC-A-08", "status": "failed", "http": 400, "expected": "401/403, no token", "actual": "400 Invalid credentials", "issue": 41 },
+    { "id": "TC-A-09", "status": "passed", "http": 200, "actual": "{id,firstName,lastName,email}, no password" },
+    { "id": "TC-A-10", "status": "passed", "http": 401, "actual": "empty body" },
+    { "id": "TC-A-11", "status": "passed", "http": 401, "actual": "tampered signature -> 401" },
+    { "id": "TC-A-12", "status": "passed", "http": 200, "actual": "3 lessons, ids [1,2,3] ascending", "notes": ["exposes expectedOutput/initialCode of locked lessons #15", "issue #23 not reproduced"] },
+    { "id": "TC-A-13", "status": "passed", "http": 200, "actual": "lesson 1 payload" },
+    { "id": "TC-A-14", "status": "failed", "http": 403, "expected": 401, "actual": "403", "issue": 16 },
+    { "id": "TC-A-15", "status": "passed", "http": 403, "actual": "403 for fresh user B" },
+    { "id": "TC-A-16", "status": "failed", "http": 403, "expected": 404, "actual": "403", "issue": 17 },
+    { "id": "TC-A-17", "status": "blocked", "http": 200, "actual": "success:false, actual='Error when executing code: 401 Unauthorized ... Piston ...'", "issue": 40 },
+    { "id": "TC-A-18", "status": "passed", "http": 200, "actual": "success:false with expected and actual present", "notes": ["actual carries Piston 401 due to #40"] },
+    { "id": "TC-A-19", "status": "passed", "http": 400, "actual": "Licao nao encontrada. (Portuguese, cosmetic)" },
+    { "id": "TC-A-20", "status": "passed", "http": 200, "actual": "POST 200 empty; GET [1]; repeat POST idempotent [1]; lesson2 200; lesson3 403" },
+    { "id": "TC-A-21", "status": "failed", "http": 403, "expected": 401, "actual": "GET 403, POST 403", "issue": 16 },
+    { "id": "TC-A-22", "status": "passed", "http": 403, "actual": "forged token rejected: progress 403, gated lesson 403, public lesson 1 200" }
+  ],
+  "integration": [
+    { "id": "R7.1", "status": "passed", "actual": "auth token accepted by lesson-service; lesson 2 unlocked after progress" },
+    { "id": "R7.2", "status": "passed", "actual": "forged token rejected (403) on lesson endpoints; auth 401" },
+    { "id": "R7.3", "status": "passed", "actual": "user A progress [] and lesson 2 403 after user B completed lesson 1" },
+    { "id": "R2.8", "status": "passed", "actual": "200 controlled error, no 500" },
+    { "id": "R1.7", "status": "passed", "actual": "no password in register/me responses" },
+    { "id": "expired-token", "status": "passed", "actual": "/auth/me 401; /progress 403 (rejected, wrong status per #16)" },
+    { "id": "alg-none-token", "status": "passed", "actual": "/auth/me 401" },
+    { "id": "cors-preflight-local-origin", "status": "observation", "actual": "403 Invalid CORS request on auth and lesson", "issue": 9 }
+  ],
+  "additionalChecks": [
+    { "id": "readme-register-contract", "status": "reproduces", "actual": "3-field payload -> 400 lastName required", "issue": 34 },
+    { "id": "confirm-password-mismatch", "status": "reproduces", "actual": "200, account created", "issue": 21 },
+    { "id": "case-variant-registration", "status": "reproduces", "actual": "uppercase duplicate 200; login token sub uppercase", "issue": 22 },
+    { "id": "arbitrary-progress-lesson-id", "status": "reproduces", "actual": "lessonId 998 -> 200; GET /progress [998]", "issue": 18 },
+    { "id": "error-masking", "status": "reproduces", "actual": "/lessons/abc 403; submit {} 403", "issue": 19 },
+    { "id": "lesson-order", "status": "not-reproduced", "actual": "[1,2,3]" , "issue": 23}
+  ],
+  "issues": [41, 16, 17, 18, 19, 21, 22, 9, 40, 15, 34],
+  "newIssuesFiled": []
+}
